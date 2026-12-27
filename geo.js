@@ -81,36 +81,18 @@ export function formatStoreName(rawName) {
 }
 
 /**
- * Formats distance in meters into a crisp localized value + unit pair.
+ * Formats distance in meters into a crisp localized value + 'm' unit pair.
  * @param {number} meters
  * @param {'fi' | 'en'} lang
- * @returns {{ value: string, unit: 'm' | 'km' }}
+ * @returns {{ value: string, unit: 'm' }}
  */
 export function formatDistance(meters, lang = 'fi') {
   const safeMeters = Math.max(0, Number.isFinite(meters) ? meters : 0);
   const locale = lang === 'fi' ? 'fi-FI' : 'en-US';
 
-  if (safeMeters < 1000) {
-    return {
-      value: Math.round(safeMeters).toLocaleString(locale),
-      unit: 'm',
-    };
-  }
-
-  const km = safeMeters / 1000;
-  if (km < 100) {
-    return {
-      value: km.toLocaleString(locale, {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1,
-      }),
-      unit: 'km',
-    };
-  }
-
   return {
-    value: Math.round(km).toLocaleString(locale),
-    unit: 'km',
+    value: Math.round(safeMeters).toLocaleString(locale),
+    unit: 'm',
   };
 }
 

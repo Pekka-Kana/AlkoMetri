@@ -329,6 +329,7 @@ body {
   gap: clamp(0.35rem, 1.5vw, 0.75rem);
   font-variant-numeric: tabular-nums;
   line-height: 0.94;
+  white-space: nowrap;
   margin: 0;
 }
 
@@ -345,6 +346,22 @@ body {
   font-weight: 500;
   letter-spacing: -0.02em;
   color: var(--accent);
+}
+
+.distance[data-size="lg"] .distance-value {
+  font-size: clamp(3rem, 13vw, 8.25rem);
+}
+
+.distance[data-size="lg"] .distance-unit {
+  font-size: clamp(1.35rem, 4.4vw, 2.85rem);
+}
+
+.distance[data-size="xl"] .distance-value {
+  font-size: clamp(2.25rem, 9.5vw, 6.25rem);
+}
+
+.distance[data-size="xl"] .distance-unit {
+  font-size: clamp(1.15rem, 3.6vw, 2.25rem);
 }
 
 .store-name {

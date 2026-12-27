@@ -65,6 +65,7 @@ const els = {
   compassMaskCutout: document.getElementById('compass-mask-cutout'),
   compassSweep: document.getElementById('compass-sweep'),
   compassButton: document.getElementById('compass-button'),
+  distanceReadout: document.getElementById('distance-readout'),
   distanceValue: document.getElementById('distance-value'),
   distanceUnit: document.getElementById('distance-unit'),
   storeName: document.getElementById('store-name'),
@@ -438,6 +439,12 @@ function renderResult(lat, lng) {
     nearest.store.lng
   );
   const formatted = formatDistance(nearest.distanceMeters, state.lang);
+  els.distanceReadout.dataset.size =
+    formatted.value.length >= 8
+      ? 'xl'
+      : formatted.value.length >= 6
+        ? 'lg'
+        : 'normal';
   els.distanceValue.textContent = formatted.value;
   els.distanceUnit.textContent = formatted.unit;
   els.storeName.textContent = formatStoreName(nearest.store.name);

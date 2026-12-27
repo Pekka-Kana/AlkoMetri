@@ -4,7 +4,7 @@ A bare-bones, offline-capable Progressive Web App (PWA) that gets your current l
 
 ## Features
 
-- **Bare-bones display** — just the live distance (`m` / `km`) and the nearest Alko store name.
+- **Bare-bones display** — just the live distance in meters (`m`), a semicircle bottle-pin heading compass, and the nearest Alko store name.
 - **Installable in Chrome** — includes a full web app manifest, maskable icons, and an offline service worker (`sw.js`).
 - **Instant & offline-ready** — bundles all 359 official Alko store locations in [`data/stores.json`](data/stores.json), with an automatic OpenStreetMap Overpass API fallback if needed.
 - **Finnish & English** — auto-detects browser language with a quick `FI` / `EN` toggle.

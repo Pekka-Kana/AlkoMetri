@@ -44,12 +44,19 @@ test('findNearestStore finds the closest Alko across real bundled dataset', asyn
   assert.ok(rovaniemi.distanceMeters < 2000);
 });
 
-test('formatDistance formats meters and kilometers per locale', () => {
+test('formatDistance always formats distances in meters per locale', () => {
   assert.deepEqual(formatDistance(0, 'en'), { value: '0', unit: 'm' });
   assert.deepEqual(formatDistance(342.6, 'fi'), { value: '343', unit: 'm' });
-  assert.deepEqual(formatDistance(1450, 'en'), { value: '1.5', unit: 'km' });
-  assert.deepEqual(formatDistance(1450, 'fi'), { value: '1,5', unit: 'km' });
-  assert.deepEqual(formatDistance(142600, 'en'), { value: '143', unit: 'km' });
+  assert.deepEqual(formatDistance(1450, 'en'), { value: '1,450', unit: 'm' });
+  assert.deepEqual(formatDistance(1450, 'fi'), {
+    value: (1450).toLocaleString('fi-FI'),
+    unit: 'm',
+  });
+  assert.deepEqual(formatDistance(142600, 'en'), { value: '142,600', unit: 'm' });
+  assert.deepEqual(formatDistance(142600, 'fi'), {
+    value: (142600).toLocaleString('fi-FI'),
+    unit: 'm',
+  });
 });
 
 test('formatStoreName ensures a single Alko prefix', () => {
