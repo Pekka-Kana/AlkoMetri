@@ -101,57 +101,159 @@
           >
             <svg
               class="compass-svg"
-              viewBox="0 0 320 198"
+              viewBox="0 0 340 206"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
             >
               <defs>
-                <linearGradient id="compass-track-grad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="currentColor" stop-opacity="0.48" />
-                  <stop offset="78%" stop-color="currentColor" stop-opacity="0.34" />
-                  <stop offset="100%" stop-color="currentColor" stop-opacity="0.12" />
+                <!-- Soft recessed maritime compass bowl depth -->
+                <radialGradient id="compass-bowl-grad" cx="50%" cy="86%" r="76%" fx="50%" fy="92%">
+                  <stop offset="0%" stop-color="var(--compass-bowl-deep)" stop-opacity="0" />
+                  <stop offset="56%" stop-color="var(--compass-bowl-deep)" stop-opacity="0.03" />
+                  <stop offset="86%" stop-color="var(--compass-bowl-deep)" stop-opacity="0.09" />
+                  <stop offset="100%" stop-color="var(--compass-bowl-deep)" stop-opacity="0.16" />
+                </radialGradient>
+
+                <!-- 3D sculptural outer bezel rim shading -->
+                <linearGradient id="compass-bezel-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--compass-rim-hi)" stop-opacity="0.95" />
+                  <stop offset="55%" stop-color="var(--compass-rim-mid)" stop-opacity="0.6" />
+                  <stop offset="100%" stop-color="var(--compass-rim-lo)" stop-opacity="0.08" />
                 </linearGradient>
+
+                <linearGradient id="compass-inner-wall-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--compass-rim-shadow)" stop-opacity="0.34" />
+                  <stop offset="72%" stop-color="var(--compass-rim-shadow)" stop-opacity="0.14" />
+                  <stop offset="100%" stop-color="var(--compass-rim-shadow)" stop-opacity="0" />
+                </linearGradient>
+
+                <linearGradient id="compass-glass-grad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="var(--compass-glass)" stop-opacity="0" />
+                  <stop offset="28%" stop-color="var(--compass-glass)" stop-opacity="0.45" />
+                  <stop offset="50%" stop-color="var(--compass-glass)" stop-opacity="0.85" />
+                  <stop offset="72%" stop-color="var(--compass-glass)" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="var(--compass-glass)" stop-opacity="0" />
+                </linearGradient>
+
+                <!-- 3D top-lit sculptural Alko burgundy pin finish -->
+                <linearGradient id="compass-pin-grad" x1="0.25" y1="0" x2="0.75" y2="1">
+                  <stop offset="0%" stop-color="var(--accent-hi)" />
+                  <stop offset="48%" stop-color="var(--accent)" />
+                  <stop offset="100%" stop-color="var(--accent-lo)" />
+                </linearGradient>
+
+                <radialGradient id="compass-shadow-grad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="var(--compass-cast-shadow)" stop-opacity="0.34" />
+                  <stop offset="62%" stop-color="var(--compass-cast-shadow)" stop-opacity="0.14" />
+                  <stop offset="100%" stop-color="var(--compass-cast-shadow)" stop-opacity="0" />
+                </radialGradient>
+
+                <linearGradient id="compass-bowl-fade" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+                  <stop offset="70%" stop-color="#ffffff" stop-opacity="1" />
+                  <stop offset="96%" stop-color="#ffffff" stop-opacity="0" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                </linearGradient>
+
+                <mask id="compass-bowl-mask">
+                  <rect x="0" y="0" width="340" height="164" fill="url(#compass-bowl-fade)" />
+                </mask>
+
                 <mask id="compass-pin-mask">
-                  <rect x="0" y="0" width="320" height="198" fill="#ffffff" />
-                  <circle id="compass-mask-cutout" cx="160" cy="38" r="24" fill="#000000" />
+                  <rect x="0" y="0" width="340" height="206" fill="#ffffff" />
+                  <circle id="compass-mask-cutout" cx="170" cy="50.5" r="24" fill="#000000" />
                 </mask>
               </defs>
 
-              <!-- Subtle 180-degree semicircle horizon arc -->
-              <g mask="url(#compass-pin-mask)">
+              <!-- 1. Recessed 3D compass bowl & subtle inner depth well -->
+              <g id="compass-bowl" mask="url(#compass-bowl-mask)">
                 <path
-                  class="compass-track"
-                  d="M 46 152 A 114 114 0 0 1 274 152"
+                  class="compass-bowl-fill"
+                  d="M 43 162 A 127 111.5 0 0 1 297 162 Z"
                 />
-                <!-- Tiny center-ahead apex notch (no text or numbers) -->
+                <path
+                  class="compass-inner-ring"
+                  d="M 62 162 A 108 94.5 0 0 1 278 162"
+                />
+                <!-- Subtle curved glass dome specular sheen with tilt parallax -->
+                <g id="compass-glass" class="compass-glass">
+                  <path
+                    class="compass-glass-arc"
+                    d="M 86 95 A 104 90 0 0 1 254 95"
+                  />
+                </g>
+              </g>
+
+              <!-- 2. Live rotating 3D maritime tick dial (populated in app.js, no numbers) -->
+              <g id="compass-ticks" class="compass-ticks"></g>
+
+              <!-- 3. 3D sculpted bezel rim, inner wall lip, and bearing sweep -->
+              <g mask="url(#compass-pin-mask)">
+                <!-- Recessed inner rim lip (creates 3D wall thickness) -->
+                <path
+                  class="compass-inner-wall"
+                  d="M 47 165 A 123 108 0 0 1 293 165"
+                />
+                <!-- Sculpted outer bezel band -->
+                <path
+                  class="compass-bezel"
+                  d="M 43 162 A 127 111.5 0 0 1 297 162"
+                />
+                <!-- Crisp top edge highlight on the bezel -->
+                <path
+                  class="compass-bezel-edge"
+                  d="M 40 162 A 130 114.2 0 0 1 300 162"
+                />
+                <!-- Fixed forward center hairline inside the rim -->
                 <line
                   class="compass-apex"
-                  x1="160"
-                  y1="32"
-                  x2="160"
-                  y2="44"
+                  x1="170"
+                  y1="44"
+                  x2="170"
+                  y2="58"
                 />
                 <!-- Subtle accent arc from straight-ahead to current Alko angle -->
                 <path id="compass-sweep" class="compass-sweep" d="" />
               </g>
 
-              <!-- Subtle directional turn hints when store is behind the user -->
+              <!-- 4. Fixed maritime lubber index at 12 o'clock (bow direction) -->
+              <path
+                class="compass-lubber"
+                d="M 170 25.5 L 164.8 17.5 L 175.2 17.5 Z"
+              />
+
+              <!-- 5. Subtle directional turn hints when store is behind the user -->
               <path
                 class="compass-behind-hint compass-behind-left"
-                d="M 47 181 C 48 185 50 189 53 192 M 46 190 L 53 192 L 54 185"
+                d="M 44 191 C 45 195 47 199 50 202 M 43 200 L 50 202 L 51 195"
               />
               <path
                 class="compass-behind-hint compass-behind-right"
-                d="M 273 181 C 272 185 270 189 267 192 M 274 190 L 267 192 L 266 185"
+                d="M 296 191 C 295 195 293 199 290 202 M 297 200 L 290 202 L 289 195"
               />
 
-              <!-- Alko bottle-in-pin marker gliding along the semicircle -->
-              <g id="compass-marker" class="compass-marker" transform="translate(160, 38)">
-                <circle class="compass-aura" cx="0" cy="-2" r="25" />
+              <!-- 6. Dynamic cast shadow projected by the floating pin onto the compass deck -->
+              <ellipse
+                id="compass-pin-shadow"
+                class="compass-pin-shadow"
+                cx="170"
+                cy="60.5"
+                rx="15"
+                ry="6"
+              />
+
+              <!-- 7. 3D sculptural Alko bottle-in-pin gliding along the maritime horizon -->
+              <g id="compass-marker" class="compass-marker" transform="translate(170, 50.5)">
+                <circle class="compass-aura" cx="0" cy="-2" r="26" />
                 <path
                   class="compass-pin-ring"
                   fill-rule="evenodd"
                   d="M 0 -22 C -10 -22 -18 -14 -18 -4 C -18 6 -7 15 0 22 C 7 15 18 6 18 -4 C 18 -14 10 -22 0 -22 Z M 0 -16.5 A 12.5 12.5 0 1 0 0 8.5 A 12.5 12.5 0 1 0 0 -16.5 Z"
+                />
+                <!-- Subtle specular rim highlight across upper dome of the pin -->
+                <path
+                  class="compass-pin-sheen"
+                  d="M -13.5 -12.5 A 16.5 16.5 0 0 1 13.5 -12.5"
                 />
                 <path
                   class="compass-bottle"

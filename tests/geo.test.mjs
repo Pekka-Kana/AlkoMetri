@@ -6,6 +6,7 @@ import {
   calculateBearingDegrees,
   calculateDistanceMeters,
   calculateRelativeBearing,
+  computeMaritimeTicks,
   extractCompassHeading,
   findNearestStore,
   formatDistance,
@@ -13,6 +14,7 @@ import {
   mapRelativeBearingToArc,
   normalizeAngle360,
   normalizeSignedAngle,
+  projectCompassArcPoint,
 } from '../geo.js';
 
 test('calculateDistanceMeters computes accurate Haversine distance', () => {
@@ -161,4 +163,37 @@ test('mapRelativeBearingToArc clamps rear targets with hysteresis and marks alig
     behindSide: 'left',
   });
 });
+
+test('projectCompassArcPoint projects elliptical coordinates and 3D depth scaling', () => {
+  const cfg = { cx: 170, cy: 162, rx: 127, ry: 111.5 };
+  const ahead = projectCompassArcPoint(0, cfg);
+  const right = projectCompassArcPoint(90, cfg);
+  const behind = projectCompassArcPoint(90, { ...cfg, isBehind: true });
+
+  assert.equal(ahead.x, 170);
+  assert.equal(ahead.y, 162 - 111.5);
+  assert.ok(ahead.scaleX > right.scaleX);
+  assert.ok(ahead.scaleY > right.scaleY);
+  assert.ok(right.scaleX < right.scaleY, 'side view should foreshorten horizontally');
+  assert.ok(behind.scaleY < right.scaleY, 'behind state should recess slightly in depth');
+});
+
+test('computeMaritimeTicks produces rotating front-hemisphere ticks with hierarchy', () => {
+  const ticks = computeMaritimeTicks(10, 5, 88);
+  assert.ok(ticks.length >= 34 && ticks.length <= 37);
+
+  // Heading 10° => true North (0°) sits at -10° relative angle as a major tick
+  const northTick = ticks.find((t) => t.headingDeg === 0);
+  assert.ok(northTick);
+  assert.equal(northTick.relativeAngle, -10);
+  assert.equal(northTick.tier, 'major');
+  assert.ok(northTick.depth > 0.98);
+
+  // Every returned tick is within the front horizon window
+  for (const t of ticks) {
+    assert.ok(Math.abs(t.relativeAngle) <= 88);
+    assert.ok(t.depth >= 0 && t.depth <= 1);
+  }
+});
+
 

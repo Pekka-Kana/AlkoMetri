@@ -2,6 +2,7 @@ import {
   calculateBearingDegrees,
   calculateDistanceMeters,
   calculateRelativeBearing,
+  computeMaritimeTicks,
   extractCompassHeading,
   findNearestStore,
   formatDistance,
@@ -9,15 +10,20 @@ import {
   mapRelativeBearingToArc,
   normalizeAngle360,
   normalizeSignedAngle,
+  projectCompassArcPoint,
 } from './geo.js';
 
 const STORAGE_LANG_KEY = 'alkometri.lang';
 const STORAGE_OSM_CACHE_KEY = 'alkometri.osm_stores_v1';
 const OSM_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
-const COMPASS_CX = 160;
-const COMPASS_CY = 152;
-const COMPASS_RADIUS = 114;
+const COMPASS_CX = 170;
+const COMPASS_CY = 162;
+const COMPASS_RX = 127;
+const COMPASS_RY = 111.5;
+const COMPASS_TICK_RX = 115.5;
+const COMPASS_TICK_RY = 101;
+const COMPASS_TICK_POOL_SIZE = 37;
 const COMPASS_FRESH_MS = 5000;
 const WALK_HEADING_MIN_SPEED_MPS = 0.4;
 const WALK_HEADING_MIN_DISPLACEMENT_METERS = 6;
@@ -61,6 +67,9 @@ const els = {
   viewError: document.getElementById('view-error'),
   locatingText: document.getElementById('locating-text'),
   compass: document.getElementById('compass'),
+  compassTicks: document.getElementById('compass-ticks'),
+  compassGlass: document.getElementById('compass-glass'),
+  compassPinShadow: document.getElementById('compass-pin-shadow'),
   compassMarker: document.getElementById('compass-marker'),
   compassMaskCutout: document.getElementById('compass-mask-cutout'),
   compassSweep: document.getElementById('compass-sweep'),
@@ -92,10 +101,14 @@ const state = {
   hasAbsoluteOrientationEvent: false,
   compassListening: false,
   compassNeedsPermission: false,
+  displayedHeading: 0,
+  targetHeading: null,
   displayedArcAngle: 0,
   targetArcAngle: 0,
+  isBehind: false,
   behindSide: null,
   compassRafId: null,
+  tickElements: [],
 };
 
 function detectInitialLanguage() {
@@ -202,53 +215,145 @@ function getActiveUserHeading() {
   return null;
 }
 
-function renderCompassAngle(angleDeg) {
-  const clamped = Math.max(-90, Math.min(90, angleDeg));
-  const rad = (clamped * Math.PI) / 180;
-  const x = COMPASS_CX + COMPASS_RADIUS * Math.sin(rad);
-  const y = COMPASS_CY - COMPASS_RADIUS * Math.cos(rad);
-  const xStr = x.toFixed(2);
-  const yStr = y.toFixed(2);
+function initMaritimeTickPool() {
+  const svgNs = 'http://www.w3.org/2000/svg';
+  const fragment = document.createDocumentFragment();
+  state.tickElements = [];
 
-  els.compassMarker.setAttribute('transform', `translate(${xStr}, ${yStr})`);
-  els.compassMaskCutout.setAttribute('cx', xStr);
-  els.compassMaskCutout.setAttribute('cy', yStr);
+  for (let i = 0; i < COMPASS_TICK_POOL_SIZE; i += 1) {
+    const line = document.createElementNS(svgNs, 'line');
+    line.setAttribute('class', 'compass-tick');
+    line.setAttribute('opacity', '0');
+    state.tickElements.push(line);
+    fragment.appendChild(line);
+  }
 
-  if (els.compass.dataset.headingState !== 'live' || Math.abs(clamped) < 2) {
-    els.compassSweep.setAttribute('d', '');
-  } else {
-    const sweepFlag = clamped > 0 ? 1 : 0;
-    const apexY = COMPASS_CY - COMPASS_RADIUS;
-    els.compassSweep.setAttribute(
-      'd',
-      `M ${COMPASS_CX} ${apexY} A ${COMPASS_RADIUS} ${COMPASS_RADIUS} 0 0 ${sweepFlag} ${xStr} ${yStr}`
-    );
+  els.compassTicks.replaceChildren(fragment);
+}
+
+function renderMaritimeTicks(headingDeg, pinAngleDeg, isLive) {
+  const ticks = computeMaritimeTicks(headingDeg, 5, 88);
+
+  for (let i = 0; i < state.tickElements.length; i += 1) {
+    const line = state.tickElements[i];
+    const tick = ticks[i];
+    if (!tick) {
+      line.setAttribute('opacity', '0');
+      continue;
+    }
+
+    const rad = (tick.relativeAngle * Math.PI) / 180;
+    const sinA = Math.sin(rad);
+    const cosA = Math.cos(rad);
+
+    const len =
+      tick.tier === 'major' ? 11.5 : tick.tier === 'medium' ? 7.5 : 4.2;
+    const x1 = COMPASS_CX + COMPASS_TICK_RX * sinA;
+    const y1 = COMPASS_CY - COMPASS_TICK_RY * cosA;
+    const x2 = COMPASS_CX + (COMPASS_TICK_RX - len) * sinA;
+    const y2 = COMPASS_CY - (COMPASS_TICK_RY - len * (COMPASS_TICK_RY / COMPASS_TICK_RX)) * cosA;
+
+    const baseOpacity =
+      tick.tier === 'major' ? 0.68 : tick.tier === 'medium' ? 0.44 : 0.24;
+    let opacity = Math.pow(tick.depth, 0.72) * baseOpacity;
+
+    // Soften ticks directly beneath the floating pin for crisp visual breathing room.
+    if (isLive && Math.abs(tick.relativeAngle - pinAngleDeg) < 9) {
+      opacity *= 0.35;
+    }
+
+    line.setAttribute('class', `compass-tick compass-tick--${tick.tier}`);
+    line.setAttribute('x1', x1.toFixed(2));
+    line.setAttribute('y1', y1.toFixed(2));
+    line.setAttribute('x2', x2.toFixed(2));
+    line.setAttribute('y2', y2.toFixed(2));
+    line.setAttribute('opacity', opacity.toFixed(3));
   }
 }
 
+function renderCompassFrame(angleDeg, headingDeg) {
+  const isLive = els.compass.dataset.headingState === 'live';
+  const clamped = Math.max(-90, Math.min(90, angleDeg));
+  const proj = projectCompassArcPoint(clamped, {
+    cx: COMPASS_CX,
+    cy: COMPASS_CY,
+    rx: COMPASS_RX,
+    ry: COMPASS_RY,
+    isBehind: isLive && state.isBehind,
+  });
+
+  const xStr = proj.x.toFixed(2);
+  const yStr = proj.y.toFixed(2);
+
+  els.compassMarker.setAttribute(
+    'transform',
+    `translate(${xStr}, ${yStr}) scale(${proj.scaleX.toFixed(3)}, ${proj.scaleY.toFixed(3)})`
+  );
+  els.compassMaskCutout.setAttribute('cx', xStr);
+  els.compassMaskCutout.setAttribute('cy', yStr);
+  els.compassMaskCutout.setAttribute('r', (24 * proj.scaleY).toFixed(2));
+
+  els.compassPinShadow.setAttribute('cx', (proj.x + proj.shadowDx).toFixed(2));
+  els.compassPinShadow.setAttribute(
+    'cy',
+    (proj.y + proj.shadowDy + 10 * proj.scaleY).toFixed(2)
+  );
+  els.compassPinShadow.setAttribute('rx', (14.5 * proj.scaleX).toFixed(2));
+  els.compassPinShadow.setAttribute('ry', (5.4 * proj.scaleY).toFixed(2));
+
+  if (!isLive || Math.abs(clamped) < 2) {
+    els.compassSweep.setAttribute('d', '');
+  } else {
+    const sweepFlag = clamped > 0 ? 1 : 0;
+    const apexY = (COMPASS_CY - COMPASS_RY).toFixed(2);
+    els.compassSweep.setAttribute(
+      'd',
+      `M ${COMPASS_CX} ${apexY} A ${COMPASS_RX} ${COMPASS_RY} 0 0 ${sweepFlag} ${xStr} ${yStr}`
+    );
+  }
+
+  renderMaritimeTicks(headingDeg, clamped, isLive);
+}
+
 function stepCompassAnimation() {
-  const delta = state.targetArcAngle - state.displayedArcAngle;
-  if (Math.abs(delta) < 0.08) {
+  const arcDelta = state.targetArcAngle - state.displayedArcAngle;
+  const headingTarget = state.targetHeading === null ? 0 : state.targetHeading;
+  const headingDelta = normalizeSignedAngle(headingTarget - state.displayedHeading);
+
+  const arcDone = Math.abs(arcDelta) < 0.08;
+  const headingDone = Math.abs(headingDelta) < 0.08;
+
+  if (arcDone && headingDone) {
     state.displayedArcAngle = state.targetArcAngle;
-    renderCompassAngle(state.displayedArcAngle);
+    state.displayedHeading = headingTarget;
+    renderCompassFrame(state.displayedArcAngle, state.displayedHeading);
     state.compassRafId = null;
     return;
   }
 
-  state.displayedArcAngle += delta * 0.22;
-  renderCompassAngle(state.displayedArcAngle);
+  state.displayedArcAngle = arcDone
+    ? state.targetArcAngle
+    : state.displayedArcAngle + arcDelta * 0.22;
+  state.displayedHeading = headingDone
+    ? headingTarget
+    : normalizeAngle360(state.displayedHeading + headingDelta * 0.22);
+
+  renderCompassFrame(state.displayedArcAngle, state.displayedHeading);
   state.compassRafId = window.requestAnimationFrame(stepCompassAnimation);
 }
 
 function startCompassAnimation() {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const headingTarget = state.targetHeading === null ? 0 : state.targetHeading;
+
   if (reducedMotion) {
     if (state.compassRafId !== null) {
       window.cancelAnimationFrame(state.compassRafId);
       state.compassRafId = null;
     }
     state.displayedArcAngle = state.targetArcAngle;
-    renderCompassAngle(state.displayedArcAngle);
+    state.displayedHeading = headingTarget;
+    renderCompassFrame(state.displayedArcAngle, state.displayedHeading);
     return;
   }
 
@@ -264,22 +369,42 @@ function updateCompassTarget() {
     els.compass.dataset.aligned = 'false';
     els.compass.dataset.behind = 'false';
     els.compass.dataset.behindSide = '';
+    state.isBehind = false;
     state.behindSide = null;
     state.targetArcAngle = 0;
+    state.targetHeading = null;
     startCompassAnimation();
     return;
   }
 
+  const wasWaiting = els.compass.dataset.headingState !== 'live';
   const relativeBearing = calculateRelativeBearing(state.targetBearing, userHeading);
   const mapped = mapRelativeBearingToArc(relativeBearing, state.behindSide);
+  state.isBehind = mapped.isBehind;
   state.behindSide = mapped.behindSide;
   state.targetArcAngle = mapped.arcAngle;
+  state.targetHeading = userHeading;
+
+  if (wasWaiting) {
+    state.displayedHeading = userHeading;
+  }
 
   els.compass.dataset.headingState = 'live';
   els.compass.dataset.aligned = String(mapped.isAligned);
   els.compass.dataset.behind = String(mapped.isBehind);
   els.compass.dataset.behindSide = mapped.behindSide || '';
   startCompassAnimation();
+}
+
+function updateGlassParallax(beta, gamma) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return;
+  }
+  const safeBeta = typeof beta === 'number' && Number.isFinite(beta) ? beta : 35;
+  const safeGamma = typeof gamma === 'number' && Number.isFinite(gamma) ? gamma : 0;
+  const tx = Math.max(-4.5, Math.min(4.5, safeGamma * 0.14));
+  const ty = Math.max(-3.5, Math.min(3.5, (safeBeta - 35) * 0.09));
+  els.compassGlass.setAttribute('transform', `translate(${tx.toFixed(2)}, ${ty.toFixed(2)})`);
 }
 
 function handleDeviceOrientation(event) {
@@ -302,6 +427,7 @@ function handleDeviceOrientation(event) {
   }
 
   state.compassUpdatedAt = Date.now();
+  updateGlassParallax(event.beta, event.gamma);
 
   if (state.compassNeedsPermission) {
     state.compassNeedsPermission = false;
@@ -351,7 +477,8 @@ async function requestCompassPermission() {
 }
 
 function setupCompass() {
-  renderCompassAngle(0);
+  initMaritimeTickPool();
+  renderCompassFrame(0, 0);
   startCompassTracking();
 
   const hasPermissionApi =

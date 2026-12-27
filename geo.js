@@ -250,3 +250,68 @@ export function mapRelativeBearingToArc(relativeBearing, previousBehindSide = nu
   };
 }
 
+/**
+ * Projects an arc angle in [-90, 90] onto a tilted 3D elliptical horizon,
+ * returning screen coordinates, perspective scale factors, and cast-shadow offset.
+ * @param {number} arcAngleDeg
+ * @param {{ cx: number, cy: number, rx: number, ry: number, isBehind?: boolean }} config
+ * @returns {{ x: number, y: number, depth: number, scaleX: number, scaleY: number, shadowDx: number, shadowDy: number }}
+ */
+export function projectCompassArcPoint(
+  arcAngleDeg,
+  { cx, cy, rx, ry, isBehind = false }
+) {
+  const clamped = Math.max(-90, Math.min(90, arcAngleDeg));
+  const rad = (clamped * Math.PI) / 180;
+  const sinA = Math.sin(rad);
+  const cosA = Math.cos(rad);
+  const depth = Math.max(0, cosA);
+
+  const x = cx + rx * sinA;
+  const y = cy - ry * cosA;
+
+  const baseScale = isBehind ? 0.84 : 0.9 + 0.14 * depth;
+  const scaleX = baseScale * (0.88 + 0.12 * depth);
+  const scaleY = baseScale;
+
+  const shadowDx = -sinA * 4.5;
+  const shadowDy = 7 + depth * 3.5;
+
+  return { x, y, depth, scaleX, scaleY, shadowDx, shadowDy };
+}
+
+/**
+ * Computes the visible front-hemisphere maritime compass tick marks for a given
+ * user heading [0, 360), returning each tick's relative angle, visual tier, and
+ * 3D horizon depth weight.
+ * @param {number} userHeading
+ * @param {number} [stepDeg=5]
+ * @param {number} [maxAngleDeg=88]
+ * @returns {Array<{ headingDeg: number, relativeAngle: number, tier: 'major' | 'medium' | 'minor', depth: number }>}
+ */
+export function computeMaritimeTicks(userHeading, stepDeg = 5, maxAngleDeg = 88) {
+  const normalizedHeading = normalizeAngle360(userHeading);
+  const ticks = [];
+
+  for (let deg = 0; deg < 360; deg += stepDeg) {
+    const rel = normalizeSignedAngle(deg - normalizedHeading);
+    if (Math.abs(rel) > maxAngleDeg) {
+      continue;
+    }
+
+    const tier =
+      deg % 45 === 0 ? 'major' : deg % 15 === 0 ? 'medium' : 'minor';
+    const depth = Math.max(0, Math.cos((rel * Math.PI) / 180));
+
+    ticks.push({
+      headingDeg: deg,
+      relativeAngle: rel,
+      tier,
+      depth,
+    });
+  }
+
+  return ticks;
+}
+
+

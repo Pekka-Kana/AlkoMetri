@@ -7,9 +7,20 @@
   --ink-secondary: hsl(28 7% 41%);
   --ink-muted: hsl(30 6% 56%);
   --accent: hsl(353 66% 33%);
+  --accent-hi: hsl(353 68% 44%);
+  --accent-lo: hsl(353 70% 23%);
   --accent-soft: hsla(353, 66%, 33%, 0.14);
   --accent-ink: hsl(42 30% 96%);
   --ring-color: hsla(353, 66%, 33%, 0.35);
+
+  --compass-bowl-deep: hsl(28 18% 24%);
+  --compass-rim-hi: hsl(38 18% 82%);
+  --compass-rim-mid: hsl(34 12% 72%);
+  --compass-rim-lo: hsl(32 10% 62%);
+  --compass-rim-edge: hsla(42, 60%, 99%, 0.85);
+  --compass-rim-shadow: hsl(26 16% 24%);
+  --compass-glass: hsl(42 70% 99%);
+  --compass-cast-shadow: hsl(24 25% 10%);
 
   --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, Helvetica, Arial, sans-serif;
@@ -27,9 +38,20 @@
     --ink-secondary: hsl(34 8% 64%);
     --ink-muted: hsl(32 6% 45%);
     --accent: hsl(353 65% 56%);
+    --accent-hi: hsl(353 74% 66%);
+    --accent-lo: hsl(353 64% 40%);
     --accent-soft: hsla(353, 65%, 56%, 0.18);
     --accent-ink: hsl(30 6% 7%);
     --ring-color: hsla(353, 65%, 56%, 0.4);
+
+    --compass-bowl-deep: hsl(30 12% 2%);
+    --compass-rim-hi: hsl(34 10% 30%);
+    --compass-rim-mid: hsl(32 8% 22%);
+    --compass-rim-lo: hsl(30 8% 14%);
+    --compass-rim-edge: hsla(40, 30%, 90%, 0.24);
+    --compass-rim-shadow: hsl(30 10% 3%);
+    --compass-glass: hsl(40 35% 92%);
+    --compass-cast-shadow: hsl(0 0% 0%);
   }
 }
 
@@ -217,11 +239,11 @@ body {
   color: var(--ink-secondary);
 }
 
-/* Semicircle heading compass */
+/* 3D Maritime semicircle compass */
 .compass {
   position: relative;
-  width: min(82vw, 22rem);
-  margin-bottom: clamp(-3.4rem, -9vw, -1.75rem);
+  width: min(88vw, 24rem);
+  margin-bottom: clamp(-3.25rem, -8.5vw, -1.65rem);
   color: var(--ink-muted);
   transition: opacity 320ms ease;
 }
@@ -237,36 +259,127 @@ body {
   overflow: visible;
 }
 
-.compass-track {
-  stroke: url(#compass-track-grad);
+.compass-bowl-fill {
+  fill: url(#compass-bowl-grad);
+}
+
+.compass-inner-ring {
+  stroke: var(--ink-muted);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.14;
+}
+
+.compass-glass {
+  transition: transform 140ms ease-out;
+}
+
+.compass-glass-arc {
+  stroke: url(#compass-glass-grad);
   stroke-width: 2.25;
   stroke-linecap: round;
+  opacity: 0.72;
+}
+
+.compass-ticks {
   transition: opacity 280ms ease;
 }
 
-.compass-apex {
+.compass[data-heading-state="waiting"] .compass-ticks {
+  opacity: 0.42;
+}
+
+.compass-tick {
   stroke: var(--ink-muted);
-  stroke-width: 1.75;
   stroke-linecap: round;
-  opacity: 0.48;
-  transition: opacity 240ms ease;
+}
+
+.compass-tick--major {
+  stroke: var(--ink-secondary);
+  stroke-width: 2;
+}
+
+.compass-tick--medium {
+  stroke-width: 1.35;
+}
+
+.compass-tick--minor {
+  stroke-width: 0.95;
+}
+
+.compass-inner-wall {
+  stroke: url(#compass-inner-wall-grad);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+
+.compass-bezel {
+  stroke: url(#compass-bezel-grad);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.compass-bezel-edge {
+  stroke: var(--compass-rim-edge);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+.compass-apex {
+  stroke: var(--ink-secondary);
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  opacity: 0.4;
+  transition: opacity 240ms ease, stroke 240ms ease;
 }
 
 .compass[data-heading-state="waiting"] .compass-apex {
   opacity: 0;
 }
 
+.compass-lubber {
+  fill: var(--ink-muted);
+  opacity: 0.52;
+  transition: fill 260ms ease, opacity 260ms ease, transform 260ms var(--ease-out-expo);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.compass[data-heading-state="waiting"] .compass-lubber {
+  opacity: 0.25;
+}
+
+.compass[data-heading-state="live"][data-aligned="true"] .compass-lubber {
+  fill: var(--accent);
+  opacity: 0.95;
+  transform: translateY(1.5px) scale(1.08);
+}
+
 .compass-sweep {
   stroke: var(--accent);
-  stroke-width: 2.5;
+  stroke-width: 3;
   stroke-linecap: round;
-  opacity: 0.55;
+  opacity: 0.62;
   transition: opacity 240ms ease;
 }
 
 .compass[data-heading-state="waiting"] .compass-sweep,
 .compass[data-aligned="true"] .compass-sweep {
   opacity: 0;
+}
+
+.compass-pin-shadow {
+  fill: url(#compass-shadow-grad);
+  transition: opacity 280ms ease;
+}
+
+.compass[data-heading-state="waiting"] .compass-pin-shadow {
+  opacity: 0.35;
+}
+
+.compass[data-heading-state="live"][data-behind="true"] .compass-pin-shadow {
+  opacity: 0.45;
 }
 
 .compass-marker {
@@ -284,14 +397,25 @@ body {
 
 .compass-pin-ring,
 .compass-bottle {
-  fill: var(--accent);
+  fill: url(#compass-pin-grad);
   transition: fill 280ms ease, opacity 280ms ease;
+}
+
+.compass-pin-sheen {
+  stroke: hsla(42, 70%, 99%, 0.42);
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  transition: opacity 280ms ease;
 }
 
 .compass[data-heading-state="waiting"] .compass-pin-ring,
 .compass[data-heading-state="waiting"] .compass-bottle {
   fill: var(--ink-muted);
   opacity: 0.45;
+}
+
+.compass[data-heading-state="waiting"] .compass-pin-sheen {
+  opacity: 0;
 }
 
 .compass[data-heading-state="live"][data-aligned="true"] .compass-aura {
@@ -316,7 +440,7 @@ body {
   .compass-behind-left,
 .compass[data-heading-state="live"][data-behind="true"][data-behind-side="right"]
   .compass-behind-right {
-  opacity: 0.7;
+  opacity: 0.72;
 }
 
 /* Distance hero */
@@ -478,12 +602,16 @@ body {
   .action-btn,
   .install-btn,
   .compass,
-  .compass-track,
+  .compass-glass,
+  .compass-ticks,
   .compass-apex,
+  .compass-lubber,
   .compass-sweep,
+  .compass-pin-shadow,
   .compass-marker,
   .compass-aura,
   .compass-pin-ring,
+  .compass-pin-sheen,
   .compass-bottle,
   .compass-behind-hint {
     transition: none;
