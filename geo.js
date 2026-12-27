@@ -113,3 +113,158 @@ export function formatDistance(meters, lang = 'fi') {
     unit: 'km',
   };
 }
+
+/**
+ * Normalizes any angle in degrees to [0, 360).
+ * @param {number} degrees
+ * @returns {number}
+ */
+export function normalizeAngle360(degrees) {
+  return ((degrees % 360) + 360) % 360;
+}
+
+/**
+ * Normalizes any angle in degrees to (-180, 180].
+ * @param {number} degrees
+ * @returns {number}
+ */
+export function normalizeSignedAngle(degrees) {
+  const mod = normalizeAngle360(degrees);
+  return mod > 180 ? mod - 360 : mod;
+}
+
+/**
+ * Calculates initial great-circle bearing from point 1 to point 2 in degrees
+ * clockwise from true North [0, 360).
+ * @param {number} lat1
+ * @param {number} lng1
+ * @param {number} lat2
+ * @param {number} lng2
+ * @returns {number}
+ */
+export function calculateBearingDegrees(lat1, lng1, lat2, lng2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const toDeg = (rad) => (rad * 180) / Math.PI;
+
+  const phi1 = toRad(lat1);
+  const phi2 = toRad(lat2);
+  const dLambda = toRad(lng2 - lng1);
+
+  const y = Math.sin(dLambda) * Math.cos(phi2);
+  const x =
+    Math.cos(phi1) * Math.sin(phi2) -
+    Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLambda);
+
+  return normalizeAngle360(toDeg(Math.atan2(y, x)));
+}
+
+/**
+ * Calculates signed relative bearing from user heading to target bearing in (-180, 180].
+ * Negative means target is to the left, positive means to the right, 0 is straight ahead.
+ * @param {number} targetBearing
+ * @param {number} userHeading
+ * @returns {number}
+ */
+export function calculateRelativeBearing(targetBearing, userHeading) {
+  return normalizeSignedAngle(targetBearing - userHeading);
+}
+
+/**
+ * Extracts a compass heading in degrees clockwise from North [0, 360) from a
+ * DeviceOrientationEvent, returning null when the event does not contain
+ * absolute north-referenced orientation.
+ * @param {{ webkitCompassHeading?: number | null, alpha?: number | null, beta?: number | null, gamma?: number | null, absolute?: boolean, type?: string } | null} event
+ * @param {number} [screenAngle=0]
+ * @returns {number | null}
+ */
+export function extractCompassHeading(event, screenAngle = 0) {
+  if (!event || typeof event !== 'object') {
+    return null;
+  }
+
+  const safeScreenAngle = Number.isFinite(screenAngle) ? screenAngle : 0;
+
+  if (
+    typeof event.webkitCompassHeading === 'number' &&
+    Number.isFinite(event.webkitCompassHeading) &&
+    event.webkitCompassHeading >= 0
+  ) {
+    return normalizeAngle360(event.webkitCompassHeading + safeScreenAngle);
+  }
+
+  const isAbsolute =
+    event.type === 'deviceorientationabsolute' || event.absolute === true;
+  if (!isAbsolute || typeof event.alpha !== 'number' || !Number.isFinite(event.alpha)) {
+    return null;
+  }
+
+  const alpha = event.alpha;
+  const beta = typeof event.beta === 'number' && Number.isFinite(event.beta) ? event.beta : 0;
+  const gamma = typeof event.gamma === 'number' && Number.isFinite(event.gamma) ? event.gamma : 0;
+
+  // When the device is held upright (|beta| > 65°), project the device's -Z
+  // (back/camera) vector onto the horizontal plane so tilt doesn't flip heading.
+  if (Math.abs(beta) > 65) {
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const toDeg = (rad) => (rad * 180) / Math.PI;
+
+    const a = toRad(alpha);
+    const b = toRad(beta);
+    const g = toRad(gamma);
+
+    const cA = Math.cos(a);
+    const sA = Math.sin(a);
+    const cB = Math.cos(b);
+    const sB = Math.sin(b);
+    const cG = Math.cos(g);
+    const sG = Math.sin(g);
+
+    const vx = -cA * sG - sA * sB * cG;
+    const vy = -sA * sG + cA * sB * cG;
+
+    if (Math.hypot(vx, vy) > 1e-4) {
+      return normalizeAngle360(toDeg(Math.atan2(vx, vy)) + safeScreenAngle);
+    }
+  }
+
+  return normalizeAngle360(360 - alpha + safeScreenAngle);
+}
+
+/**
+ * Maps a signed relative bearing (-180, 180] onto the upper semicircle compass
+ * arc [-90, 90], with gentle hysteresis around ±180° so targets directly behind
+ * the user don't flicker between the left and right edges.
+ * @param {number} relativeBearing
+ * @param {'left' | 'right' | null} [previousBehindSide=null]
+ * @returns {{ arcAngle: number, isBehind: boolean, isAligned: boolean, behindSide: 'left' | 'right' | null }}
+ */
+export function mapRelativeBearingToArc(relativeBearing, previousBehindSide = null) {
+  const rel = normalizeSignedAngle(relativeBearing);
+  const absRel = Math.abs(rel);
+
+  if (absRel <= 90) {
+    return {
+      arcAngle: rel,
+      isBehind: false,
+      isAligned: absRel <= 10,
+      behindSide: null,
+    };
+  }
+
+  const HYSTERESIS_DEG = 12;
+  let side = rel < 0 ? 'left' : 'right';
+
+  if (previousBehindSide === 'right' && rel < -(180 - HYSTERESIS_DEG)) {
+    side = 'right';
+  } else if (previousBehindSide === 'left' && rel > 180 - HYSTERESIS_DEG) {
+    side = 'left';
+  }
+
+  return {
+    arcAngle: side === 'left' ? -90 : 90,
+    isBehind: true,
+    isAligned: false,
+    behindSide: side,
+  };
+}
+

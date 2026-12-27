@@ -217,8 +217,112 @@ body {
   color: var(--ink-secondary);
 }
 
+/* Semicircle heading compass */
+.compass {
+  position: relative;
+  width: min(82vw, 22rem);
+  margin-bottom: clamp(-3.4rem, -9vw, -1.75rem);
+  color: var(--ink-muted);
+  transition: opacity 320ms ease;
+}
+
+.compass[data-needs-permission="true"] {
+  cursor: pointer;
+}
+
+.compass-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.compass-track {
+  stroke: url(#compass-track-grad);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  transition: opacity 280ms ease;
+}
+
+.compass-apex {
+  stroke: var(--ink-muted);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  opacity: 0.48;
+  transition: opacity 240ms ease;
+}
+
+.compass[data-heading-state="waiting"] .compass-apex {
+  opacity: 0;
+}
+
+.compass-sweep {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0.55;
+  transition: opacity 240ms ease;
+}
+
+.compass[data-heading-state="waiting"] .compass-sweep,
+.compass[data-aligned="true"] .compass-sweep {
+  opacity: 0;
+}
+
+.compass-marker {
+  transition: opacity 280ms ease;
+}
+
+.compass-aura {
+  fill: var(--accent-soft);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.75);
+  transition: opacity 280ms ease, transform 340ms var(--ease-out-expo);
+}
+
+.compass-pin-ring,
+.compass-bottle {
+  fill: var(--accent);
+  transition: fill 280ms ease, opacity 280ms ease;
+}
+
+.compass[data-heading-state="waiting"] .compass-pin-ring,
+.compass[data-heading-state="waiting"] .compass-bottle {
+  fill: var(--ink-muted);
+  opacity: 0.45;
+}
+
+.compass[data-heading-state="live"][data-aligned="true"] .compass-aura {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.compass[data-heading-state="live"][data-behind="true"] .compass-marker {
+  opacity: 0.72;
+}
+
+.compass-behind-hint {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.compass[data-heading-state="live"][data-behind="true"][data-behind-side="left"]
+  .compass-behind-left,
+.compass[data-heading-state="live"][data-behind="true"][data-behind-side="right"]
+  .compass-behind-right {
+  opacity: 0.7;
+}
+
 /* Distance hero */
 .distance {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: baseline;
   justify-content: center;
@@ -229,7 +333,7 @@ body {
 }
 
 .distance-value {
-  font-size: clamp(4.75rem, 21vw, 11.5rem);
+  font-size: clamp(4.25rem, 19vw, 10.5rem);
   font-weight: 700;
   letter-spacing: -0.045em;
   color: var(--ink);
@@ -237,14 +341,14 @@ body {
 }
 
 .distance-unit {
-  font-size: clamp(1.75rem, 6.2vw, 3.75rem);
+  font-size: clamp(1.65rem, 5.8vw, 3.5rem);
   font-weight: 500;
   letter-spacing: -0.02em;
   color: var(--accent);
 }
 
 .store-name {
-  margin: clamp(1.25rem, 3.5vh, 2rem) 0 0;
+  margin: clamp(1.1rem, 3vh, 1.85rem) 0 0;
   max-width: 24ch;
   font-size: clamp(1.125rem, 3.6vw, 1.625rem);
   font-weight: 500;
@@ -293,8 +397,10 @@ body {
 /* Bottom bar */
 .bottombar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   min-height: 2.5rem;
 }
 
@@ -353,7 +459,16 @@ body {
 
   .lang-btn,
   .action-btn,
-  .install-btn {
+  .install-btn,
+  .compass,
+  .compass-track,
+  .compass-apex,
+  .compass-sweep,
+  .compass-marker,
+  .compass-aura,
+  .compass-pin-ring,
+  .compass-bottle,
+  .compass-behind-hint {
     transition: none;
   }
 }

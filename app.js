@@ -1,8 +1,27 @@
-import { findNearestStore, formatDistance, formatStoreName } from './geo.js';
+import {
+  calculateBearingDegrees,
+  calculateDistanceMeters,
+  calculateRelativeBearing,
+  extractCompassHeading,
+  findNearestStore,
+  formatDistance,
+  formatStoreName,
+  mapRelativeBearingToArc,
+  normalizeAngle360,
+  normalizeSignedAngle,
+} from './geo.js';
 
 const STORAGE_LANG_KEY = 'alkometri.lang';
 const STORAGE_OSM_CACHE_KEY = 'alkometri.osm_stores_v1';
 const OSM_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+const COMPASS_CX = 160;
+const COMPASS_CY = 152;
+const COMPASS_RADIUS = 114;
+const COMPASS_FRESH_MS = 5000;
+const WALK_HEADING_MIN_SPEED_MPS = 0.4;
+const WALK_HEADING_MIN_DISPLACEMENT_METERS = 6;
+const WALK_HEADING_MAX_ACCURACY_METERS = 50;
 
 const COPY = {
   fi: {
@@ -10,6 +29,7 @@ const COPY = {
     locating: 'Paikannetaan…',
     retry: 'Yritä uudelleen',
     install: 'Asenna sovellus',
+    enableCompass: 'Ota kompassi käyttöön',
     errors: {
       unsupported: 'Selain ei tue paikannusta.',
       denied: 'Sijaintilupa tarvitaan lähimmän Alkon löytämiseksi.',
@@ -23,6 +43,7 @@ const COPY = {
     locating: 'Locating…',
     retry: 'Try again',
     install: 'Install app',
+    enableCompass: 'Enable compass',
     errors: {
       unsupported: 'Geolocation is not supported in this browser.',
       denied: 'Location access is needed to find the nearest Alko.',
@@ -39,6 +60,11 @@ const els = {
   viewResult: document.getElementById('view-result'),
   viewError: document.getElementById('view-error'),
   locatingText: document.getElementById('locating-text'),
+  compass: document.getElementById('compass'),
+  compassMarker: document.getElementById('compass-marker'),
+  compassMaskCutout: document.getElementById('compass-mask-cutout'),
+  compassSweep: document.getElementById('compass-sweep'),
+  compassButton: document.getElementById('compass-button'),
   distanceValue: document.getElementById('distance-value'),
   distanceUnit: document.getElementById('distance-unit'),
   storeName: document.getElementById('store-name'),
@@ -57,6 +83,18 @@ const state = {
   lastErrorKey: null,
   watchId: null,
   deferredInstallPrompt: null,
+  targetBearing: null,
+  compassHeading: null,
+  compassUpdatedAt: 0,
+  walkingHeading: null,
+  walkAnchor: null,
+  hasAbsoluteOrientationEvent: false,
+  compassListening: false,
+  compassNeedsPermission: false,
+  displayedArcAngle: 0,
+  targetArcAngle: 0,
+  behindSide: null,
+  compassRafId: null,
 };
 
 function detectInitialLanguage() {
@@ -104,6 +142,7 @@ function setLanguage(lang, persist = true) {
   els.locatingText.textContent = COPY[lang].locating;
   els.retryButton.textContent = COPY[lang].retry;
   els.installButton.textContent = COPY[lang].install;
+  els.compassButton.textContent = COPY[lang].enableCompass;
 
   if (state.lastCoords && state.stores.length > 0) {
     renderResult(state.lastCoords.lat, state.lastCoords.lng);
@@ -117,12 +156,271 @@ function showView(viewName) {
   els.viewLocating.hidden = viewName !== 'locating';
   els.viewResult.hidden = viewName !== 'result';
   els.viewError.hidden = viewName !== 'error';
+  syncCompassPermissionButton();
 }
 
 function showError(errorKey) {
   state.lastErrorKey = errorKey;
   els.errorMessage.textContent = COPY[state.lang].errors[errorKey];
   showView('error');
+}
+
+function syncCompassPermissionButton() {
+  const showPrompt =
+    state.compassNeedsPermission &&
+    state.compassHeading === null &&
+    !els.viewResult.hidden;
+
+  els.compassButton.hidden = !showPrompt;
+  els.compass.dataset.needsPermission = String(showPrompt);
+}
+
+function getScreenOrientationAngle() {
+  if (window.screen?.orientation && typeof window.screen.orientation.angle === 'number') {
+    return window.screen.orientation.angle;
+  }
+  if (typeof window.orientation === 'number') {
+    return window.orientation;
+  }
+  return 0;
+}
+
+function getActiveUserHeading() {
+  if (
+    state.compassHeading !== null &&
+    Date.now() - state.compassUpdatedAt < COMPASS_FRESH_MS
+  ) {
+    return state.compassHeading;
+  }
+  if (state.walkingHeading !== null) {
+    return state.walkingHeading;
+  }
+  if (state.compassHeading !== null) {
+    return state.compassHeading;
+  }
+  return null;
+}
+
+function renderCompassAngle(angleDeg) {
+  const clamped = Math.max(-90, Math.min(90, angleDeg));
+  const rad = (clamped * Math.PI) / 180;
+  const x = COMPASS_CX + COMPASS_RADIUS * Math.sin(rad);
+  const y = COMPASS_CY - COMPASS_RADIUS * Math.cos(rad);
+  const xStr = x.toFixed(2);
+  const yStr = y.toFixed(2);
+
+  els.compassMarker.setAttribute('transform', `translate(${xStr}, ${yStr})`);
+  els.compassMaskCutout.setAttribute('cx', xStr);
+  els.compassMaskCutout.setAttribute('cy', yStr);
+
+  if (els.compass.dataset.headingState !== 'live' || Math.abs(clamped) < 2) {
+    els.compassSweep.setAttribute('d', '');
+  } else {
+    const sweepFlag = clamped > 0 ? 1 : 0;
+    const apexY = COMPASS_CY - COMPASS_RADIUS;
+    els.compassSweep.setAttribute(
+      'd',
+      `M ${COMPASS_CX} ${apexY} A ${COMPASS_RADIUS} ${COMPASS_RADIUS} 0 0 ${sweepFlag} ${xStr} ${yStr}`
+    );
+  }
+}
+
+function stepCompassAnimation() {
+  const delta = state.targetArcAngle - state.displayedArcAngle;
+  if (Math.abs(delta) < 0.08) {
+    state.displayedArcAngle = state.targetArcAngle;
+    renderCompassAngle(state.displayedArcAngle);
+    state.compassRafId = null;
+    return;
+  }
+
+  state.displayedArcAngle += delta * 0.22;
+  renderCompassAngle(state.displayedArcAngle);
+  state.compassRafId = window.requestAnimationFrame(stepCompassAnimation);
+}
+
+function startCompassAnimation() {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion) {
+    if (state.compassRafId !== null) {
+      window.cancelAnimationFrame(state.compassRafId);
+      state.compassRafId = null;
+    }
+    state.displayedArcAngle = state.targetArcAngle;
+    renderCompassAngle(state.displayedArcAngle);
+    return;
+  }
+
+  if (state.compassRafId === null) {
+    state.compassRafId = window.requestAnimationFrame(stepCompassAnimation);
+  }
+}
+
+function updateCompassTarget() {
+  const userHeading = getActiveUserHeading();
+  if (state.targetBearing === null || userHeading === null) {
+    els.compass.dataset.headingState = 'waiting';
+    els.compass.dataset.aligned = 'false';
+    els.compass.dataset.behind = 'false';
+    els.compass.dataset.behindSide = '';
+    state.behindSide = null;
+    state.targetArcAngle = 0;
+    startCompassAnimation();
+    return;
+  }
+
+  const relativeBearing = calculateRelativeBearing(state.targetBearing, userHeading);
+  const mapped = mapRelativeBearingToArc(relativeBearing, state.behindSide);
+  state.behindSide = mapped.behindSide;
+  state.targetArcAngle = mapped.arcAngle;
+
+  els.compass.dataset.headingState = 'live';
+  els.compass.dataset.aligned = String(mapped.isAligned);
+  els.compass.dataset.behind = String(mapped.isBehind);
+  els.compass.dataset.behindSide = mapped.behindSide || '';
+  startCompassAnimation();
+}
+
+function handleDeviceOrientation(event) {
+  if (event.type === 'deviceorientationabsolute') {
+    state.hasAbsoluteOrientationEvent = true;
+  } else if (state.hasAbsoluteOrientationEvent && typeof event.webkitCompassHeading !== 'number') {
+    return;
+  }
+
+  const heading = extractCompassHeading(event, getScreenOrientationAngle());
+  if (heading === null) {
+    return;
+  }
+
+  if (state.compassHeading === null) {
+    state.compassHeading = heading;
+  } else {
+    const delta = normalizeSignedAngle(heading - state.compassHeading);
+    state.compassHeading = normalizeAngle360(state.compassHeading + delta * 0.25);
+  }
+
+  state.compassUpdatedAt = Date.now();
+
+  if (state.compassNeedsPermission) {
+    state.compassNeedsPermission = false;
+    syncCompassPermissionButton();
+  }
+
+  updateCompassTarget();
+}
+
+function startCompassTracking() {
+  if (state.compassListening) {
+    return;
+  }
+  state.compassListening = true;
+  window.addEventListener('deviceorientationabsolute', handleDeviceOrientation, true);
+  window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+}
+
+function stopCompassTracking() {
+  if (!state.compassListening) {
+    return;
+  }
+  state.compassListening = false;
+  window.removeEventListener('deviceorientationabsolute', handleDeviceOrientation, true);
+  window.removeEventListener('deviceorientation', handleDeviceOrientation, true);
+}
+
+async function requestCompassPermission() {
+  if (
+    typeof window.DeviceOrientationEvent === 'undefined' ||
+    typeof window.DeviceOrientationEvent.requestPermission !== 'function'
+  ) {
+    startCompassTracking();
+    return;
+  }
+
+  try {
+    const result = await window.DeviceOrientationEvent.requestPermission();
+    if (result === 'granted') {
+      state.compassNeedsPermission = false;
+      syncCompassPermissionButton();
+      startCompassTracking();
+    }
+  } catch {
+    // Permission denied or dismissed; GPS walking heading still works as fallback.
+  }
+}
+
+function setupCompass() {
+  renderCompassAngle(0);
+  startCompassTracking();
+
+  const hasPermissionApi =
+    typeof window.DeviceOrientationEvent !== 'undefined' &&
+    typeof window.DeviceOrientationEvent.requestPermission === 'function';
+  const isTouchDevice =
+    window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+
+  if (hasPermissionApi && isTouchDevice) {
+    els.compassButton.addEventListener('click', requestCompassPermission);
+    els.compass.addEventListener('click', () => {
+      if (state.compassNeedsPermission) {
+        requestCompassPermission();
+      }
+    });
+
+    // Give automatic orientation events (e.g. Android Chrome) a brief moment
+    // before offering the one-tap iOS compass permission prompt.
+    window.setTimeout(() => {
+      if (state.compassHeading === null) {
+        state.compassNeedsPermission = true;
+        syncCompassPermissionButton();
+      }
+    }, 800);
+  }
+}
+
+function updateWalkingHeadingFromCoords(coords) {
+  const { latitude, longitude, heading, speed, accuracy } = coords;
+
+  if (
+    typeof heading === 'number' &&
+    Number.isFinite(heading) &&
+    heading >= 0 &&
+    (speed == null || !Number.isFinite(speed) || speed >= WALK_HEADING_MIN_SPEED_MPS)
+  ) {
+    state.walkingHeading = normalizeAngle360(heading);
+    state.walkAnchor = { lat: latitude, lng: longitude };
+    return;
+  }
+
+  if (
+    accuracy != null &&
+    Number.isFinite(accuracy) &&
+    accuracy > WALK_HEADING_MAX_ACCURACY_METERS
+  ) {
+    return;
+  }
+
+  if (!state.walkAnchor) {
+    state.walkAnchor = { lat: latitude, lng: longitude };
+    return;
+  }
+
+  const moved = calculateDistanceMeters(
+    state.walkAnchor.lat,
+    state.walkAnchor.lng,
+    latitude,
+    longitude
+  );
+
+  if (moved >= WALK_HEADING_MIN_DISPLACEMENT_METERS) {
+    state.walkingHeading = calculateBearingDegrees(
+      state.walkAnchor.lat,
+      state.walkAnchor.lng,
+      latitude,
+      longitude
+    );
+    state.walkAnchor = { lat: latitude, lng: longitude };
+  }
 }
 
 function renderResult(lat, lng) {
@@ -133,11 +431,18 @@ function renderResult(lat, lng) {
   }
 
   state.lastErrorKey = null;
+  state.targetBearing = calculateBearingDegrees(
+    lat,
+    lng,
+    nearest.store.lat,
+    nearest.store.lng
+  );
   const formatted = formatDistance(nearest.distanceMeters, state.lang);
   els.distanceValue.textContent = formatted.value;
   els.distanceUnit.textContent = formatted.unit;
   els.storeName.textContent = formatStoreName(nearest.store.name);
   showView('result');
+  updateCompassTarget();
 }
 
 async function loadBundledStores() {
@@ -270,6 +575,7 @@ async function startTracking(highAccuracy = true) {
     async (position) => {
       const { latitude, longitude } = position.coords;
       state.lastCoords = { lat: latitude, lng: longitude };
+      updateWalkingHeadingFromCoords(position.coords);
 
       if (state.stores.length === 0) {
         await storesLoadPromise;
@@ -374,11 +680,20 @@ function init() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       stopWatchingLocation();
-    } else if (!state.lastErrorKey) {
-      startTracking();
+      stopCompassTracking();
+      if (state.compassRafId !== null) {
+        window.cancelAnimationFrame(state.compassRafId);
+        state.compassRafId = null;
+      }
+    } else {
+      startCompassTracking();
+      if (!state.lastErrorKey) {
+        startTracking();
+      }
     }
   });
 
+  setupCompass();
   setupInstallPrompt();
   registerServiceWorker();
   startTracking();

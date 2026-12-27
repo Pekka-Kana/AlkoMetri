@@ -89,6 +89,78 @@
           aria-live="polite"
           hidden
         >
+          <div
+            id="compass"
+            class="compass"
+            data-heading-state="waiting"
+            data-aligned="false"
+            data-behind="false"
+            data-behind-side=""
+            data-needs-permission="false"
+            aria-hidden="true"
+          >
+            <svg
+              class="compass-svg"
+              viewBox="0 0 320 198"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <linearGradient id="compass-track-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="currentColor" stop-opacity="0.48" />
+                  <stop offset="78%" stop-color="currentColor" stop-opacity="0.34" />
+                  <stop offset="100%" stop-color="currentColor" stop-opacity="0.12" />
+                </linearGradient>
+                <mask id="compass-pin-mask">
+                  <rect x="0" y="0" width="320" height="198" fill="#ffffff" />
+                  <circle id="compass-mask-cutout" cx="160" cy="38" r="24" fill="#000000" />
+                </mask>
+              </defs>
+
+              <!-- Subtle 180-degree semicircle horizon arc -->
+              <g mask="url(#compass-pin-mask)">
+                <path
+                  class="compass-track"
+                  d="M 46 152 A 114 114 0 0 1 274 152"
+                />
+                <!-- Tiny center-ahead apex notch (no text or numbers) -->
+                <line
+                  class="compass-apex"
+                  x1="160"
+                  y1="32"
+                  x2="160"
+                  y2="44"
+                />
+                <!-- Subtle accent arc from straight-ahead to current Alko angle -->
+                <path id="compass-sweep" class="compass-sweep" d="" />
+              </g>
+
+              <!-- Subtle directional turn hints when store is behind the user -->
+              <path
+                class="compass-behind-hint compass-behind-left"
+                d="M 47 181 C 48 185 50 189 53 192 M 46 190 L 53 192 L 54 185"
+              />
+              <path
+                class="compass-behind-hint compass-behind-right"
+                d="M 273 181 C 272 185 270 189 267 192 M 274 190 L 267 192 L 266 185"
+              />
+
+              <!-- Alko bottle-in-pin marker gliding along the semicircle -->
+              <g id="compass-marker" class="compass-marker" transform="translate(160, 38)">
+                <circle class="compass-aura" cx="0" cy="-2" r="25" />
+                <path
+                  class="compass-pin-ring"
+                  fill-rule="evenodd"
+                  d="M 0 -22 C -10 -22 -18 -14 -18 -4 C -18 6 -7 15 0 22 C 7 15 18 6 18 -4 C 18 -14 10 -22 0 -22 Z M 0 -16.5 A 12.5 12.5 0 1 0 0 8.5 A 12.5 12.5 0 1 0 0 -16.5 Z"
+                />
+                <path
+                  class="compass-bottle"
+                  d="M -2.1 -13.1 L 2.1 -13.1 C 2.5 -13.1 2.7 -12.8 2.7 -12.4 L 2.7 -11.7 C 2.7 -11.3 2.4 -11.1 2 -11.1 L 2 -5.4 C 2 -3.6 5.5 -2.2 5.5 0.8 L 5.5 9.2 L -5.5 9.2 L -5.5 0.8 C -5.5 -2.2 -2 -3.6 -2 -5.4 L -2 -11.1 C -2.4 -11.1 -2.7 -11.3 -2.7 -11.7 L -2.7 -12.4 C -2.7 -12.8 -2.5 -13.1 -2.1 -13.1 Z"
+                />
+              </g>
+            </svg>
+          </div>
+
           <output id="distance-readout" class="distance">
             <span id="distance-value" class="distance-value">—</span>
             <span id="distance-unit" class="distance-unit"></span>
@@ -110,6 +182,9 @@
       </main>
 
       <footer class="bottombar">
+        <button id="compass-button" type="button" class="install-btn" hidden>
+          Ota kompassi käyttöön
+        </button>
         <button id="install-button" type="button" class="install-btn" hidden>
           Asenna sovellus
         </button>

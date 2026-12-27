@@ -3,10 +3,16 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import {
+  calculateBearingDegrees,
   calculateDistanceMeters,
+  calculateRelativeBearing,
+  extractCompassHeading,
   findNearestStore,
   formatDistance,
   formatStoreName,
+  mapRelativeBearingToArc,
+  normalizeAngle360,
+  normalizeSignedAngle,
 } from '../geo.js';
 
 test('calculateDistanceMeters computes accurate Haversine distance', () => {
@@ -51,3 +57,101 @@ test('formatStoreName ensures a single Alko prefix', () => {
   assert.equal(formatStoreName('Alko Turku Keskusta'), 'Alko Turku Keskusta');
   assert.equal(formatStoreName(''), 'Alko');
 });
+
+test('calculateBearingDegrees computes cardinal and real store bearings', () => {
+  const north = calculateBearingDegrees(60.17, 24.94, 60.18, 24.94);
+  const east = calculateBearingDegrees(60.17, 24.94, 60.17, 24.96);
+  const south = calculateBearingDegrees(60.17, 24.94, 60.16, 24.94);
+  const west = calculateBearingDegrees(60.17, 24.94, 60.17, 24.92);
+
+  assert.ok(north < 1 || north > 359, `expected ~0, got ${north}`);
+  assert.ok(Math.abs(east - 90) < 1, `expected ~90, got ${east}`);
+  assert.ok(Math.abs(south - 180) < 1, `expected ~180, got ${south}`);
+  assert.ok(Math.abs(west - 270) < 1, `expected ~270, got ${west}`);
+
+  // Helsinki Central Station -> Alko Arkadia (west-southwest, ~252°)
+  const arkadia = calculateBearingDegrees(60.1719, 24.9414, 60.170814, 24.934792);
+  assert.ok(arkadia > 240 && arkadia < 265, `expected ~252, got ${arkadia}`);
+});
+
+test('angle normalization and relative bearing wrap cleanly around 0/360', () => {
+  assert.equal(normalizeAngle360(-90), 270);
+  assert.equal(normalizeAngle360(450), 90);
+  assert.equal(normalizeSignedAngle(350), -10);
+  assert.equal(normalizeSignedAngle(-190), 170);
+
+  // Facing 350°, target at 10° -> 20° to the right
+  assert.equal(calculateRelativeBearing(10, 350), 20);
+  // Facing 10°, target at 350° -> 20° to the left
+  assert.equal(calculateRelativeBearing(350, 10), -20);
+});
+
+test('extractCompassHeading handles iOS, Android absolute, tilt, and ignores non-absolute events', () => {
+  // iOS webkitCompassHeading
+  assert.equal(extractCompassHeading({ webkitCompassHeading: 125 }), 125);
+  assert.equal(extractCompassHeading({ webkitCompassHeading: 350 }, 90), 80);
+
+  // Android deviceorientationabsolute flat (alpha is CCW from North)
+  assert.equal(
+    extractCompassHeading({ type: 'deviceorientationabsolute', absolute: true, alpha: 90, beta: 10, gamma: 0 }),
+    270
+  );
+  assert.equal(
+    extractCompassHeading({ type: 'deviceorientationabsolute', absolute: true, alpha: 270, beta: 0, gamma: 0 }),
+    90
+  );
+
+  // Upright tilt-compensated (beta = 90°, alpha = 270° -> facing East = 90°)
+  const uprightEast = extractCompassHeading({
+    type: 'deviceorientationabsolute',
+    absolute: true,
+    alpha: 270,
+    beta: 90,
+    gamma: 0,
+  });
+  assert.ok(Math.abs(uprightEast - 90) < 0.01, `expected 90, got ${uprightEast}`);
+
+  // Non-absolute orientation should be ignored
+  assert.equal(extractCompassHeading({ type: 'deviceorientation', absolute: false, alpha: 45 }), null);
+});
+
+test('mapRelativeBearingToArc clamps rear targets with hysteresis and marks aligned targets', () => {
+  assert.deepEqual(mapRelativeBearingToArc(0), {
+    arcAngle: 0,
+    isBehind: false,
+    isAligned: true,
+    behindSide: null,
+  });
+
+  assert.deepEqual(mapRelativeBearingToArc(-42), {
+    arcAngle: -42,
+    isBehind: false,
+    isAligned: false,
+    behindSide: null,
+  });
+
+  // Behind to the right
+  assert.deepEqual(mapRelativeBearingToArc(135), {
+    arcAngle: 90,
+    isBehind: true,
+    isAligned: false,
+    behindSide: 'right',
+  });
+
+  // Rear hysteresis: previously behind-right, small noise to -175° stays on right
+  assert.deepEqual(mapRelativeBearingToArc(-175, 'right'), {
+    arcAngle: 90,
+    isBehind: true,
+    isAligned: false,
+    behindSide: 'right',
+  });
+
+  // Turning further past hysteresis zone flips cleanly to left
+  assert.deepEqual(mapRelativeBearingToArc(-160, 'right'), {
+    arcAngle: -90,
+    isBehind: true,
+    isAligned: false,
+    behindSide: 'left',
+  });
+});
+
