@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>AlkoMetri — Distance to the nearest Alko</title>
+    <meta
+      name="description"
+      content="Instantly shows the distance to the nearest Alko store in Finland from your current location. Works offline as an installable web app."
+    />
+    <meta
+      name="theme-color"
+      content="#F7F5F0"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#121110"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="AlkoMetri" />
+
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+
+    <div class="shell">
+      <header class="topbar">
+        <h1 class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>AlkoMetri</span>
+        </h1>
+
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button
+            id="lang-fi"
+            type="button"
+            class="lang-btn"
+            data-lang="fi"
+            aria-pressed="true"
+          >
+            FI
+          </button>
+          <button
+            id="lang-en"
+            type="button"
+            class="lang-btn"
+            data-lang="en"
+            aria-pressed="false"
+          >
+            EN
+          </button>
+        </div>
+      </header>
+
+      <main class="stage" id="stage" data-state="locating">
+        <section
+          id="view-locating"
+          class="view view-locating"
+          aria-live="polite"
+        >
+          <div class="beacon" aria-hidden="true">
+            <span class="beacon-ring"></span>
+            <span class="beacon-ring beacon-ring-delayed"></span>
+            <span class="beacon-core"></span>
+          </div>
+          <p id="locating-text" class="status-text">Paikannetaan…</p>
+        </section>
+
+        <section
+          id="view-result"
+          class="view view-result"
+          aria-live="polite"
+          hidden
+        >
+          <output id="distance-readout" class="distance">
+            <span id="distance-value" class="distance-value">—</span>
+            <span id="distance-unit" class="distance-unit"></span>
+          </output>
+          <p id="store-name" class="store-name"></p>
+        </section>
+
+        <section
+          id="view-error"
+          class="view view-error"
+          role="alert"
+          hidden
+        >
+          <p id="error-message" class="error-text"></p>
+          <button id="retry-button" type="button" class="action-btn">
+            Yritä uudelleen
+          </button>
+        </section>
+      </main>
+
+      <footer class="bottombar">
+        <button id="install-button" type="button" class="install-btn" hidden>
+          Asenna sovellus
+        </button>
+      </footer>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

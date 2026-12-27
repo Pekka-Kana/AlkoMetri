@@ -1,0 +1,2160 @@
+{
+  "updatedAt": "2026-12-27T12:43:14.717Z",
+  "count": 359,
+  "stores": [
+    {
+      "id": "2102",
+      "name": "Helsinki keskusta Arkadia",
+      "lat": 60.170814,
+      "lng": 24.934792
+    },
+    {
+      "id": "2103",
+      "name": "Helsinki Kasarmitori",
+      "lat": 60.164371,
+      "lng": 24.95006
+    },
+    {
+      "id": "2104",
+      "name": "Helsinki Bulevardi",
+      "lat": 60.161259,
+      "lng": 24.930095
+    },
+    {
+      "id": "2105",
+      "name": "Helsinki keskusta Citycenter",
+      "lat": 60.170121,
+      "lng": 24.941877
+    },
+    {
+      "id": "2106",
+      "name": "Helsinki Ullanlinna",
+      "lat": 60.159321,
+      "lng": 24.943421
+    },
+    {
+      "id": "2107",
+      "name": "Helsinki Kallio",
+      "lat": 60.187262,
+      "lng": 24.955068
+    },
+    {
+      "id": "2110",
+      "name": "Helsinki Käpylä",
+      "lat": 60.221808,
+      "lng": 24.947375
+    },
+    {
+      "id": "2115",
+      "name": "Helsinki Ruoholahti",
+      "lat": 60.163317,
+      "lng": 24.91022
+    },
+    {
+      "id": "2116",
+      "name": "Helsinki Arabianranta Arabia",
+      "lat": 60.203124,
+      "lng": 24.967176
+    },
+    {
+      "id": "2117",
+      "name": "Helsinki Kruununhaka",
+      "lat": 60.174411,
+      "lng": 24.959544
+    },
+    {
+      "id": "2119",
+      "name": "Helsinki Lauttasaari",
+      "lat": 60.160356,
+      "lng": 24.881551
+    },
+    {
+      "id": "2120",
+      "name": "Helsinki Hakaniemi Ympyrätalo",
+      "lat": 60.180342,
+      "lng": 24.948811
+    },
+    {
+      "id": "2121",
+      "name": "Helsinki Pakila",
+      "lat": 60.236792,
+      "lng": 24.928815
+    },
+    {
+      "id": "2122",
+      "name": "Helsinki Töölöntori",
+      "lat": 60.17867,
+      "lng": 24.923898
+    },
+    {
+      "id": "2123",
+      "name": "Helsinki Pitäjänmäki",
+      "lat": 60.217522,
+      "lng": 24.86974
+    },
+    {
+      "id": "2126",
+      "name": "Helsinki Viikki Prisma",
+      "lat": 60.227485,
+      "lng": 25.009999
+    },
+    {
+      "id": "2128",
+      "name": "Helsinki keskusta Stockmann",
+      "lat": 60.168312,
+      "lng": 24.942498
+    },
+    {
+      "id": "2129",
+      "name": "Helsinki keskusta Eteläesplanadi",
+      "lat": 60.167014,
+      "lng": 24.945407
+    },
+    {
+      "id": "2130",
+      "name": "Helsinki Malmi Nova",
+      "lat": 60.251175,
+      "lng": 25.01398
+    },
+    {
+      "id": "2131",
+      "name": "Helsinki Herttoniemi Hertta",
+      "lat": 60.194132,
+      "lng": 25.029042
+    },
+    {
+      "id": "2132",
+      "name": "Helsinki Kannelmäki Kaari",
+      "lat": 60.23694,
+      "lng": 24.888702
+    },
+    {
+      "id": "2134",
+      "name": "Helsinki Itäkeskus Prisma",
+      "lat": 60.213933,
+      "lng": 25.087828
+    },
+    {
+      "id": "2135",
+      "name": "Helsinki Kontula",
+      "lat": 60.236817,
+      "lng": 25.084337
+    },
+    {
+      "id": "2136",
+      "name": "Helsinki Vuosaari Columbus",
+      "lat": 60.207303,
+      "lng": 25.144982
+    },
+    {
+      "id": "2137",
+      "name": "Helsinki Itäkeskus Easton",
+      "lat": 60.209894,
+      "lng": 25.085375
+    },
+    {
+      "id": "2140",
+      "name": "Helsinki Mellunmäki",
+      "lat": 60.238115,
+      "lng": 25.110944
+    },
+    {
+      "id": "2141",
+      "name": "Helsinki Pikku Huopalahti",
+      "lat": 60.197828,
+      "lng": 24.901045
+    },
+    {
+      "id": "2142",
+      "name": "Helsinki Konalan Portti",
+      "lat": 60.245269,
+      "lng": 24.847652
+    },
+    {
+      "id": "2143",
+      "name": "Helsinki Taivallahti",
+      "lat": 60.17662,
+      "lng": 24.91668
+    },
+    {
+      "id": "2144",
+      "name": "Helsinki keskusta Kamppi",
+      "lat": 60.169283,
+      "lng": 24.93322
+    },
+    {
+      "id": "2146",
+      "name": "Helsinki Jakomäki",
+      "lat": 60.261999,
+      "lng": 25.074272
+    },
+    {
+      "id": "2149",
+      "name": "Espoo Lähderanta",
+      "lat": 60.240856,
+      "lng": 24.739994
+    },
+    {
+      "id": "2150",
+      "name": "Espoo Olari Prisma",
+      "lat": 60.167325,
+      "lng": 24.735635
+    },
+    {
+      "id": "2152",
+      "name": "Espoo Tapiola Ainoa",
+      "lat": 60.176391,
+      "lng": 24.808582
+    },
+    {
+      "id": "2153",
+      "name": "Espoo Leppävaara Sello",
+      "lat": 60.217952,
+      "lng": 24.809618
+    },
+    {
+      "id": "2154",
+      "name": "Espoo Espoon keskus Entresse",
+      "lat": 60.203856,
+      "lng": 24.658903
+    },
+    {
+      "id": "2155",
+      "name": "Espoo Niittykumpu",
+      "lat": 60.169771,
+      "lng": 24.76066
+    },
+    {
+      "id": "2156",
+      "name": "Espoo Espoonlahti Lippulaiva",
+      "lat": 60.149152,
+      "lng": 24.656531
+    },
+    {
+      "id": "2157",
+      "name": "Espoo Kauklahti",
+      "lat": 60.188003,
+      "lng": 24.587616
+    },
+    {
+      "id": "2158",
+      "name": "Espoo Matinkylä Iso Omena",
+      "lat": 60.162314,
+      "lng": 24.738737
+    },
+    {
+      "id": "2159",
+      "name": "Kirkkonummi Munkinmäki Prisma",
+      "lat": 60.11846,
+      "lng": 24.447016
+    },
+    {
+      "id": "2160",
+      "name": "Espoo Mankkaa",
+      "lat": 60.20395,
+      "lng": 24.766302
+    },
+    {
+      "id": "2161",
+      "name": "Vantaa Tikkurila",
+      "lat": 60.293733,
+      "lng": 25.032216
+    },
+    {
+      "id": "2162",
+      "name": "Vantaa Myyrmäki Myyrmanni",
+      "lat": 60.259856,
+      "lng": 24.851973
+    },
+    {
+      "id": "2163",
+      "name": "Vantaa Korso",
+      "lat": 60.349978,
+      "lng": 25.079448
+    },
+    {
+      "id": "2164",
+      "name": "Vantaa Pakkala Jumbo",
+      "lat": 60.291027,
+      "lng": 24.965878
+    },
+    {
+      "id": "2165",
+      "name": "Kauniainen",
+      "lat": 60.209916,
+      "lng": 24.729559
+    },
+    {
+      "id": "2166",
+      "name": "Vantaa Hämeenkylä",
+      "lat": 60.272377,
+      "lng": 24.801821
+    },
+    {
+      "id": "2168",
+      "name": "Vantaa Tammisto Citymarket",
+      "lat": 60.274556,
+      "lng": 24.970769
+    },
+    {
+      "id": "2170",
+      "name": "Tuusula Hyrylä",
+      "lat": 60.402388,
+      "lng": 25.026489
+    },
+    {
+      "id": "2171",
+      "name": "Hanko",
+      "lat": 59.829237,
+      "lng": 22.965004
+    },
+    {
+      "id": "2172",
+      "name": "Vantaa Koivukylä Citymarket",
+      "lat": 60.324255,
+      "lng": 25.058258
+    },
+    {
+      "id": "2173",
+      "name": "Raasepori Tammisaari",
+      "lat": 59.978465,
+      "lng": 23.441048
+    },
+    {
+      "id": "2174",
+      "name": "Inkoo",
+      "lat": 60.043109,
+      "lng": 24.005258
+    },
+    {
+      "id": "2175",
+      "name": "Raasepori Karjaa",
+      "lat": 60.07065,
+      "lng": 23.663103
+    },
+    {
+      "id": "2176",
+      "name": "Lohja Ojamo",
+      "lat": 60.226106,
+      "lng": 24.027483
+    },
+    {
+      "id": "2177",
+      "name": "Lohja keskusta Lohi",
+      "lat": 60.250902,
+      "lng": 24.069793
+    },
+    {
+      "id": "2178",
+      "name": "Karkkila",
+      "lat": 60.534283,
+      "lng": 24.232129
+    },
+    {
+      "id": "2179",
+      "name": "Vihti Nummela Citymarket",
+      "lat": 60.332434,
+      "lng": 24.330636
+    },
+    {
+      "id": "2180",
+      "name": "Nurmijärvi Kirkonkylä",
+      "lat": 60.457117,
+      "lng": 24.821425
+    },
+    {
+      "id": "2181",
+      "name": "Nurmijärvi Klaukkala Citymarket",
+      "lat": 60.37803,
+      "lng": 24.758451
+    },
+    {
+      "id": "2182",
+      "name": "Kerava Prisma",
+      "lat": 60.402015,
+      "lng": 25.104198
+    },
+    {
+      "id": "2183",
+      "name": "Järvenpää Citymarket",
+      "lat": 60.477074,
+      "lng": 25.101949
+    },
+    {
+      "id": "2184",
+      "name": "Mäntsälä",
+      "lat": 60.63764,
+      "lng": 25.317703
+    },
+    {
+      "id": "2185",
+      "name": "Järvenpää Prisma",
+      "lat": 60.469467,
+      "lng": 25.084828
+    },
+    {
+      "id": "2186",
+      "name": "Hyvinkää Willa Citymarket",
+      "lat": 60.632648,
+      "lng": 24.86303
+    },
+    {
+      "id": "2187",
+      "name": "Sipoo Nikkilä",
+      "lat": 60.377014,
+      "lng": 25.271547
+    },
+    {
+      "id": "2188",
+      "name": "Hyvinkää Willa Prisma",
+      "lat": 60.630519,
+      "lng": 24.865765
+    },
+    {
+      "id": "2189",
+      "name": "Kerava Citymarket",
+      "lat": 60.399813,
+      "lng": 25.101405
+    },
+    {
+      "id": "2190",
+      "name": "Porvoo Näsi",
+      "lat": 60.387436,
+      "lng": 25.651994
+    },
+    {
+      "id": "2191",
+      "name": "Porvoo Tarmola",
+      "lat": 60.39948,
+      "lng": 25.685876
+    },
+    {
+      "id": "2192",
+      "name": "Loviisa",
+      "lat": 60.458504,
+      "lng": 26.226186
+    },
+    {
+      "id": "2193",
+      "name": "Sipoo Söderkulla",
+      "lat": 60.297758,
+      "lng": 25.329402
+    },
+    {
+      "id": "2194",
+      "name": "Vantaa Koivuhaka",
+      "lat": 60.288549,
+      "lng": 24.998969
+    },
+    {
+      "id": "2196",
+      "name": "Helsinki Kalasatama Redi",
+      "lat": 60.187695,
+      "lng": 24.979495
+    },
+    {
+      "id": "2197",
+      "name": "Helsinki Laajasalo",
+      "lat": 60.178629,
+      "lng": 25.052406
+    },
+    {
+      "id": "2198",
+      "name": "Helsinki Pasila Tripla",
+      "lat": 60.198331,
+      "lng": 24.930825
+    },
+    {
+      "id": "2199",
+      "name": "Helsinki Myllypuro",
+      "lat": 60.224445,
+      "lng": 25.073306
+    },
+    {
+      "id": "2202",
+      "name": "Turku Itäharju",
+      "lat": 60.445722,
+      "lng": 22.326498
+    },
+    {
+      "id": "2203",
+      "name": "Raisio Mylly",
+      "lat": 60.490139,
+      "lng": 22.192296
+    },
+    {
+      "id": "2204",
+      "name": "Turku Kupittaa",
+      "lat": 60.442319,
+      "lng": 22.286764
+    },
+    {
+      "id": "2205",
+      "name": "Turku Manhattan",
+      "lat": 60.457427,
+      "lng": 22.235484
+    },
+    {
+      "id": "2206",
+      "name": "Turku keskusta Wiklund",
+      "lat": 60.452502,
+      "lng": 22.267278
+    },
+    {
+      "id": "2207",
+      "name": "Turku Länsikeskus Citymarket",
+      "lat": 60.472295,
+      "lng": 22.233449
+    },
+    {
+      "id": "2208",
+      "name": "Turku keskusta Stockmann",
+      "lat": 60.450881,
+      "lng": 22.262909
+    },
+    {
+      "id": "2209",
+      "name": "Turku Skanssi",
+      "lat": 60.429156,
+      "lng": 22.324808
+    },
+    {
+      "id": "2210",
+      "name": "Kaarina",
+      "lat": 60.407876,
+      "lng": 22.36202
+    },
+    {
+      "id": "2211",
+      "name": "Lieto",
+      "lat": 60.50343,
+      "lng": 22.458444
+    },
+    {
+      "id": "2213",
+      "name": "Turku Hirvensalo",
+      "lat": 60.417817,
+      "lng": 22.229346
+    },
+    {
+      "id": "2214",
+      "name": "Turku Tampereentie",
+      "lat": 60.472653,
+      "lng": 22.286593
+    },
+    {
+      "id": "2215",
+      "name": "Raisio keskusta",
+      "lat": 60.490045,
+      "lng": 22.170569
+    },
+    {
+      "id": "2217",
+      "name": "Paimio",
+      "lat": 60.457487,
+      "lng": 22.687921
+    },
+    {
+      "id": "2218",
+      "name": "Kaarina Piikkiö",
+      "lat": 60.425945,
+      "lng": 22.514209
+    },
+    {
+      "id": "2220",
+      "name": "Kustavi",
+      "lat": 60.54504,
+      "lng": 21.35508
+    },
+    {
+      "id": "2221",
+      "name": "Uusikaupunki",
+      "lat": 60.805197,
+      "lng": 21.425412
+    },
+    {
+      "id": "2222",
+      "name": "Laitila",
+      "lat": 60.875964,
+      "lng": 21.69798
+    },
+    {
+      "id": "2223",
+      "name": "Aura",
+      "lat": 60.647216,
+      "lng": 22.591327
+    },
+    {
+      "id": "2224",
+      "name": "Mynämäki",
+      "lat": 60.684807,
+      "lng": 21.989079
+    },
+    {
+      "id": "2225",
+      "name": "Naantali",
+      "lat": 60.467433,
+      "lng": 22.030951
+    },
+    {
+      "id": "2227",
+      "name": "Parainen keskusta",
+      "lat": 60.309207,
+      "lng": 22.308055
+    },
+    {
+      "id": "2228",
+      "name": "Parainen Nauvo",
+      "lat": 60.192831,
+      "lng": 21.90989
+    },
+    {
+      "id": "2231",
+      "name": "Salo keskusta",
+      "lat": 60.390274,
+      "lng": 23.126447
+    },
+    {
+      "id": "2232",
+      "name": "Salo Halikko",
+      "lat": 60.393524,
+      "lng": 23.082953
+    },
+    {
+      "id": "2233",
+      "name": "Somero",
+      "lat": 60.633175,
+      "lng": 23.512991
+    },
+    {
+      "id": "2234",
+      "name": "Salo Perniö",
+      "lat": 60.205337,
+      "lng": 23.113334
+    },
+    {
+      "id": "2235",
+      "name": "Kemiönsaari Kemiö",
+      "lat": 60.164133,
+      "lng": 22.735125
+    },
+    {
+      "id": "2238",
+      "name": "Loimaa",
+      "lat": 60.855905,
+      "lng": 23.045726
+    },
+    {
+      "id": "2246",
+      "name": "Jomala Maxinge Center",
+      "lat": 60.129421,
+      "lng": 19.9334
+    },
+    {
+      "id": "2247",
+      "name": "Maarianhamina Telegrafen",
+      "lat": 60.098919,
+      "lng": 19.94233
+    },
+    {
+      "id": "2251",
+      "name": "Pori keskusta Sokos",
+      "lat": 61.483795,
+      "lng": 21.798262
+    },
+    {
+      "id": "2252",
+      "name": "Pori Länsi-Pori",
+      "lat": 61.4774,
+      "lng": 21.75745
+    },
+    {
+      "id": "2254",
+      "name": "Pori Itäkeskus Prisma",
+      "lat": 61.454815,
+      "lng": 21.840197
+    },
+    {
+      "id": "2255",
+      "name": "Merikarvia",
+      "lat": 61.859844,
+      "lng": 21.504834
+    },
+    {
+      "id": "2256",
+      "name": "Ulvila",
+      "lat": 61.42714,
+      "lng": 21.876517
+    },
+    {
+      "id": "2257",
+      "name": "Pori Noormarkku",
+      "lat": 61.5958,
+      "lng": 21.865994
+    },
+    {
+      "id": "2259",
+      "name": "Pori Puuvilla",
+      "lat": 61.494324,
+      "lng": 21.801375
+    },
+    {
+      "id": "2260",
+      "name": "Kankaanpää",
+      "lat": 61.812748,
+      "lng": 22.375945
+    },
+    {
+      "id": "2262",
+      "name": "Harjavalta",
+      "lat": 61.309826,
+      "lng": 22.137318
+    },
+    {
+      "id": "2263",
+      "name": "Säkylä",
+      "lat": 61.044795,
+      "lng": 22.356346
+    },
+    {
+      "id": "2264",
+      "name": "Eurajoki",
+      "lat": 61.202553,
+      "lng": 21.72763
+    },
+    {
+      "id": "2265",
+      "name": "Rauma keskusta",
+      "lat": 61.132434,
+      "lng": 21.506763
+    },
+    {
+      "id": "2266",
+      "name": "Eura",
+      "lat": 61.130891,
+      "lng": 22.127599
+    },
+    {
+      "id": "2267",
+      "name": "Kokemäki",
+      "lat": 61.25629,
+      "lng": 22.34403
+    },
+    {
+      "id": "2268",
+      "name": "Huittinen",
+      "lat": 61.178343,
+      "lng": 22.697894
+    },
+    {
+      "id": "2269",
+      "name": "Rauma Äyhö",
+      "lat": 61.131881,
+      "lng": 21.538096
+    },
+    {
+      "id": "2270",
+      "name": "Lappajärvi",
+      "lat": 63.219332,
+      "lng": 23.622112
+    },
+    {
+      "id": "2271",
+      "name": "Ilmajoki",
+      "lat": 62.730331,
+      "lng": 22.57851
+    },
+    {
+      "id": "2272",
+      "name": "Seinäjoki keskusta Megakeskus",
+      "lat": 62.79178,
+      "lng": 22.84085
+    },
+    {
+      "id": "2273",
+      "name": "Ähtäri",
+      "lat": 62.550163,
+      "lng": 24.086633
+    },
+    {
+      "id": "2274",
+      "name": "Alavus keskusta",
+      "lat": 62.587067,
+      "lng": 23.614204
+    },
+    {
+      "id": "2275",
+      "name": "Kauhava keskusta",
+      "lat": 63.100414,
+      "lng": 23.053228
+    },
+    {
+      "id": "2276",
+      "name": "Kurikka",
+      "lat": 62.615955,
+      "lng": 22.394659
+    },
+    {
+      "id": "2277",
+      "name": "Alajärvi",
+      "lat": 63.004916,
+      "lng": 23.804257
+    },
+    {
+      "id": "2278",
+      "name": "Lapua",
+      "lat": 62.974633,
+      "lng": 23.023058
+    },
+    {
+      "id": "2279",
+      "name": "Kurikka Jalasjärvi",
+      "lat": 62.487822,
+      "lng": 22.751193
+    },
+    {
+      "id": "2280",
+      "name": "Kristiinankaupunki",
+      "lat": 62.274808,
+      "lng": 21.380697
+    },
+    {
+      "id": "2281",
+      "name": "Kauhajoki",
+      "lat": 62.433423,
+      "lng": 22.1801
+    },
+    {
+      "id": "2283",
+      "name": "Kauhava Alahärmä",
+      "lat": 63.22994,
+      "lng": 22.84371
+    },
+    {
+      "id": "2284",
+      "name": "Uusikaarlepyy",
+      "lat": 63.529546,
+      "lng": 22.539467
+    },
+    {
+      "id": "2285",
+      "name": "Teuva",
+      "lat": 62.487718,
+      "lng": 21.739226
+    },
+    {
+      "id": "2286",
+      "name": "Pietarsaari",
+      "lat": 63.678039,
+      "lng": 22.715981
+    },
+    {
+      "id": "2287",
+      "name": "Seinäjoki Nurmo Prisma",
+      "lat": 62.806148,
+      "lng": 22.876284
+    },
+    {
+      "id": "2288",
+      "name": "Seinäjoki Ideapark",
+      "lat": 62.793909,
+      "lng": 22.792196
+    },
+    {
+      "id": "2289",
+      "name": "Seinäjoki Pohja Minimani",
+      "lat": 62.789305,
+      "lng": 22.879984
+    },
+    {
+      "id": "2290",
+      "name": "Närpiö",
+      "lat": 62.478662,
+      "lng": 21.334895
+    },
+    {
+      "id": "2291",
+      "name": "Vaasa keskusta Citymarket",
+      "lat": 63.09691,
+      "lng": 21.616364
+    },
+    {
+      "id": "2292",
+      "name": "Vaasa Asevelikylä Prisma",
+      "lat": 63.101757,
+      "lng": 21.646878
+    },
+    {
+      "id": "2293",
+      "name": "Vaasa Kivihaka Citymarket",
+      "lat": 63.108279,
+      "lng": 21.65189
+    },
+    {
+      "id": "2295",
+      "name": "Laihia",
+      "lat": 62.98283,
+      "lng": 22.006
+    },
+    {
+      "id": "2300",
+      "name": "Hämeenlinna Tiiriö Prisma",
+      "lat": 61.012013,
+      "lng": 24.413661
+    },
+    {
+      "id": "2301",
+      "name": "Vaasa Liisanlehto",
+      "lat": 63.07304,
+      "lng": 21.6981
+    },
+    {
+      "id": "2302",
+      "name": "Vantaa Hakunila",
+      "lat": 60.278745,
+      "lng": 25.104641
+    },
+    {
+      "id": "2303",
+      "name": "Helsinki Katajanokka",
+      "lat": 60.166839,
+      "lng": 24.964109
+    },
+    {
+      "id": "2304",
+      "name": "Porvoo vanhakaupunki",
+      "lat": 60.394703,
+      "lng": 25.660005
+    },
+    {
+      "id": "2305",
+      "name": "Kuopio Kolmisoppi Citymarket",
+      "lat": 62.864092,
+      "lng": 27.612471
+    },
+    {
+      "id": "2306",
+      "name": "Masku",
+      "lat": 60.56882,
+      "lng": 22.09821
+    },
+    {
+      "id": "2308",
+      "name": "Vantaa Kivistö",
+      "lat": 60.313118,
+      "lng": 24.845866
+    },
+    {
+      "id": "2401",
+      "name": "Hämeenlinna Tiiriö Citymarket",
+      "lat": 61.006729,
+      "lng": 24.419328
+    },
+    {
+      "id": "2402",
+      "name": "Hämeenlinna Goodman",
+      "lat": 60.996823,
+      "lng": 24.455762
+    },
+    {
+      "id": "2403",
+      "name": "Hämeenlinna Hauho",
+      "lat": 61.171175,
+      "lng": 24.562746
+    },
+    {
+      "id": "2404",
+      "name": "Janakkala Turenki",
+      "lat": 60.922183,
+      "lng": 24.648765
+    },
+    {
+      "id": "2405",
+      "name": "Forssa Prismakeskus",
+      "lat": 60.81186,
+      "lng": 23.6372
+    },
+    {
+      "id": "2406",
+      "name": "Forssa Kutomo",
+      "lat": 60.808372,
+      "lng": 23.630285
+    },
+    {
+      "id": "2407",
+      "name": "Hämeenlinna Lammi",
+      "lat": 61.079737,
+      "lng": 25.011652
+    },
+    {
+      "id": "2408",
+      "name": "Riihimäki Atomikortteli",
+      "lat": 60.732868,
+      "lng": 24.779564
+    },
+    {
+      "id": "2409",
+      "name": "Loppi",
+      "lat": 60.720527,
+      "lng": 24.442811
+    },
+    {
+      "id": "2410",
+      "name": "Kärkölä Järvelä",
+      "lat": 60.870555,
+      "lng": 25.275816
+    },
+    {
+      "id": "2411",
+      "name": "Heinola keskusta",
+      "lat": 61.202937,
+      "lng": 26.030538
+    },
+    {
+      "id": "2413",
+      "name": "Hausjärvi Oitti",
+      "lat": 60.788515,
+      "lng": 25.026843
+    },
+    {
+      "id": "2414",
+      "name": "Heinola Citymarket",
+      "lat": 61.192999,
+      "lng": 25.998414
+    },
+    {
+      "id": "2415",
+      "name": "Riihimäki Merkos",
+      "lat": 60.721974,
+      "lng": 24.734842
+    },
+    {
+      "id": "2416",
+      "name": "Sysmä",
+      "lat": 61.502352,
+      "lng": 25.681952
+    },
+    {
+      "id": "2417",
+      "name": "Hämeenlinna Idänpää",
+      "lat": 61.006264,
+      "lng": 24.506237
+    },
+    {
+      "id": "2418",
+      "name": "Hartola",
+      "lat": 61.579146,
+      "lng": 26.020975
+    },
+    {
+      "id": "2419",
+      "name": "Lahti Karisma",
+      "lat": 60.981861,
+      "lng": 25.737246
+    },
+    {
+      "id": "2420",
+      "name": "Lahti Laune Citymarket",
+      "lat": 60.965045,
+      "lng": 25.65797
+    },
+    {
+      "id": "2421",
+      "name": "Lahti Syke",
+      "lat": 60.986219,
+      "lng": 25.665995
+    },
+    {
+      "id": "2422",
+      "name": "Lahti Sokos",
+      "lat": 60.98264,
+      "lng": 25.659033
+    },
+    {
+      "id": "2423",
+      "name": "Lahti Laune Prisma",
+      "lat": 60.958912,
+      "lng": 25.654014
+    },
+    {
+      "id": "2424",
+      "name": "Lahti Holma",
+      "lat": 61.006472,
+      "lng": 25.678272
+    },
+    {
+      "id": "2425",
+      "name": "Hollola Salpakangas",
+      "lat": 60.989939,
+      "lng": 25.516161
+    },
+    {
+      "id": "2426",
+      "name": "Lahti Nastola Rakokivi",
+      "lat": 60.937211,
+      "lng": 25.962447
+    },
+    {
+      "id": "2427",
+      "name": "Orimattila",
+      "lat": 60.805143,
+      "lng": 25.730748
+    },
+    {
+      "id": "2428",
+      "name": "Asikkala Vääksy",
+      "lat": 61.173231,
+      "lng": 25.545711
+    },
+    {
+      "id": "2429",
+      "name": "Padasjoki",
+      "lat": 61.349178,
+      "lng": 25.265784
+    },
+    {
+      "id": "2432",
+      "name": "Sastamala Vammala",
+      "lat": 61.3337,
+      "lng": 22.92729
+    },
+    {
+      "id": "2435",
+      "name": "Nokia",
+      "lat": 61.478678,
+      "lng": 23.524806
+    },
+    {
+      "id": "2436",
+      "name": "Virrat",
+      "lat": 62.240508,
+      "lng": 23.780325
+    },
+    {
+      "id": "2437",
+      "name": "Parkano",
+      "lat": 62.00683,
+      "lng": 23.01125
+    },
+    {
+      "id": "2438",
+      "name": "Ikaalinen",
+      "lat": 61.761445,
+      "lng": 23.071311
+    },
+    {
+      "id": "2440",
+      "name": "Akaa Toijala",
+      "lat": 61.167988,
+      "lng": 23.8672
+    },
+    {
+      "id": "2441",
+      "name": "Urjala",
+      "lat": 61.080473,
+      "lng": 23.549621
+    },
+    {
+      "id": "2442",
+      "name": "Valkeakoski",
+      "lat": 61.266482,
+      "lng": 24.029415
+    },
+    {
+      "id": "2451",
+      "name": "Mänttä",
+      "lat": 62.029775,
+      "lng": 24.624116
+    },
+    {
+      "id": "2453",
+      "name": "Orivesi",
+      "lat": 61.678308,
+      "lng": 24.357521
+    },
+    {
+      "id": "2455",
+      "name": "Äänekoski Hirvaskangas",
+      "lat": 62.518012,
+      "lng": 25.689394
+    },
+    {
+      "id": "2456",
+      "name": "Jyväskylä Seppälä Citymarket",
+      "lat": 62.264256,
+      "lng": 25.774871
+    },
+    {
+      "id": "2457",
+      "name": "Tampere Ratina",
+      "lat": 61.493101,
+      "lng": 23.767075
+    },
+    {
+      "id": "2458",
+      "name": "Jyväskylä Seppä",
+      "lat": 62.256145,
+      "lng": 25.774653
+    },
+    {
+      "id": "2460",
+      "name": "Tampere Tesoma",
+      "lat": 61.505426,
+      "lng": 23.62621
+    },
+    {
+      "id": "2462",
+      "name": "Tampere Stockmann",
+      "lat": 61.498786,
+      "lng": 23.770475
+    },
+    {
+      "id": "2463",
+      "name": "Tampere Kaleva Prisma",
+      "lat": 61.490425,
+      "lng": 23.821406
+    },
+    {
+      "id": "2464",
+      "name": "Tampere Sokos",
+      "lat": 61.497127,
+      "lng": 23.758166
+    },
+    {
+      "id": "2465",
+      "name": "Tampere Tammela Stadion",
+      "lat": 61.500437,
+      "lng": 23.784408
+    },
+    {
+      "id": "2466",
+      "name": "Tampere Koivistonkylä Prisma",
+      "lat": 61.468038,
+      "lng": 23.776962
+    },
+    {
+      "id": "2467",
+      "name": "Kangasala keskusta",
+      "lat": 61.462044,
+      "lng": 24.068789
+    },
+    {
+      "id": "2468",
+      "name": "Tampere Linnainmaa Prisma",
+      "lat": 61.495491,
+      "lng": 23.881404
+    },
+    {
+      "id": "2469",
+      "name": "Lempäälä keskusta",
+      "lat": 61.313638,
+      "lng": 23.759155
+    },
+    {
+      "id": "2470",
+      "name": "Tampere Hervanta Duo",
+      "lat": 61.450919,
+      "lng": 23.852381
+    },
+    {
+      "id": "2471",
+      "name": "Tampere Lielahti Citymarket",
+      "lat": 61.51469,
+      "lng": 23.669295
+    },
+    {
+      "id": "2472",
+      "name": "Tampere Turtola Citymarket",
+      "lat": 61.476455,
+      "lng": 23.838976
+    },
+    {
+      "id": "2473",
+      "name": "Pirkkala keskusta",
+      "lat": 61.46598,
+      "lng": 23.645459
+    },
+    {
+      "id": "2474",
+      "name": "Ylöjärvi",
+      "lat": 61.563861,
+      "lng": 23.593738
+    },
+    {
+      "id": "2475",
+      "name": "Hämeenkyrö",
+      "lat": 61.6574,
+      "lng": 23.18055
+    },
+    {
+      "id": "2476",
+      "name": "Kangasala Prisma",
+      "lat": 61.475768,
+      "lng": 23.979021
+    },
+    {
+      "id": "2477",
+      "name": "Pirkkala Partola",
+      "lat": 61.465855,
+      "lng": 23.723452
+    },
+    {
+      "id": "2478",
+      "name": "Lempäälä Ideapark",
+      "lat": 61.36169,
+      "lng": 23.795148
+    },
+    {
+      "id": "2479",
+      "name": "Muurame",
+      "lat": 62.136472,
+      "lng": 25.673711
+    },
+    {
+      "id": "2480",
+      "name": "Kyyjärvi",
+      "lat": 63.042851,
+      "lng": 24.55906
+    },
+    {
+      "id": "2481",
+      "name": "Ruovesi",
+      "lat": 61.98498,
+      "lng": 24.071969
+    },
+    {
+      "id": "2482",
+      "name": "Keuruu",
+      "lat": 62.261111,
+      "lng": 24.692028
+    },
+    {
+      "id": "2483",
+      "name": "Saarijärvi",
+      "lat": 62.707346,
+      "lng": 25.257256
+    },
+    {
+      "id": "2484",
+      "name": "Karstula",
+      "lat": 62.879189,
+      "lng": 24.804008
+    },
+    {
+      "id": "2485",
+      "name": "Viitasaari",
+      "lat": 63.076549,
+      "lng": 25.862125
+    },
+    {
+      "id": "2487",
+      "name": "Pihtipudas",
+      "lat": 63.369671,
+      "lng": 25.585029
+    },
+    {
+      "id": "2488",
+      "name": "Äänekoski keskusta",
+      "lat": 62.603001,
+      "lng": 25.724836
+    },
+    {
+      "id": "2490",
+      "name": "Jyväskylä Palokka Prisma",
+      "lat": 62.288429,
+      "lng": 25.717012
+    },
+    {
+      "id": "2491",
+      "name": "Jyväskylä keskusta Sokkari",
+      "lat": 62.242713,
+      "lng": 25.748515
+    },
+    {
+      "id": "2493",
+      "name": "Jyväskylä Keljo Keljon kauppakeskus",
+      "lat": 62.216138,
+      "lng": 25.718685
+    },
+    {
+      "id": "2494",
+      "name": "Laukaa",
+      "lat": 62.414399,
+      "lng": 25.947971
+    },
+    {
+      "id": "2495",
+      "name": "Jyväskylä Vaajakoski",
+      "lat": 62.248309,
+      "lng": 25.877603
+    },
+    {
+      "id": "2496",
+      "name": "Jämsä",
+      "lat": 61.866123,
+      "lng": 25.196518
+    },
+    {
+      "id": "2497",
+      "name": "Joutsa",
+      "lat": 61.744075,
+      "lng": 26.106857
+    },
+    {
+      "id": "2498",
+      "name": "Hankasalmi",
+      "lat": 62.389205,
+      "lng": 26.435999
+    },
+    {
+      "id": "2499",
+      "name": "Kuhmoinen",
+      "lat": 61.56593,
+      "lng": 25.181791
+    },
+    {
+      "id": "2701",
+      "name": "Joensuu keskusta Sokos",
+      "lat": 62.600975,
+      "lng": 29.76513
+    },
+    {
+      "id": "2702",
+      "name": "Joensuu Käpykangas Prisma",
+      "lat": 62.616772,
+      "lng": 29.778605
+    },
+    {
+      "id": "2703",
+      "name": "Joensuu Pilkko Citymarket",
+      "lat": 62.628467,
+      "lng": 29.703467
+    },
+    {
+      "id": "2704",
+      "name": "Liperi",
+      "lat": 62.528664,
+      "lng": 29.384322
+    },
+    {
+      "id": "2705",
+      "name": "Joensuu Eno",
+      "lat": 62.798109,
+      "lng": 30.149654
+    },
+    {
+      "id": "2706",
+      "name": "Outokumpu",
+      "lat": 62.726603,
+      "lng": 29.013947
+    },
+    {
+      "id": "2707",
+      "name": "Kitee",
+      "lat": 62.096865,
+      "lng": 30.142089
+    },
+    {
+      "id": "2708",
+      "name": "Ilomantsi",
+      "lat": 62.672287,
+      "lng": 30.934764
+    },
+    {
+      "id": "2711",
+      "name": "Nurmes",
+      "lat": 63.556411,
+      "lng": 29.105163
+    },
+    {
+      "id": "2715",
+      "name": "Lieksa",
+      "lat": 63.318832,
+      "lng": 30.023454
+    },
+    {
+      "id": "2716",
+      "name": "Savonlinna Nojanmaa Prisma",
+      "lat": 61.876619,
+      "lng": 28.949751
+    },
+    {
+      "id": "2717",
+      "name": "Juuka",
+      "lat": 63.247623,
+      "lng": 29.262684
+    },
+    {
+      "id": "2720",
+      "name": "Mikkeli Ristiina",
+      "lat": 61.510779,
+      "lng": 27.247587
+    },
+    {
+      "id": "2721",
+      "name": "Puumala",
+      "lat": 61.522098,
+      "lng": 28.177015
+    },
+    {
+      "id": "2722",
+      "name": "Mikkeli keskusta Stella",
+      "lat": 61.689634,
+      "lng": 27.273595
+    },
+    {
+      "id": "2723",
+      "name": "Kangasniemi",
+      "lat": 61.987915,
+      "lng": 26.642199
+    },
+    {
+      "id": "2724",
+      "name": "Mäntyharju keskusta",
+      "lat": 61.416734,
+      "lng": 26.879372
+    },
+    {
+      "id": "2725",
+      "name": "Juva",
+      "lat": 61.896569,
+      "lng": 27.855548
+    },
+    {
+      "id": "2726",
+      "name": "Savonlinna keskusta",
+      "lat": 61.869919,
+      "lng": 28.87941
+    },
+    {
+      "id": "2727",
+      "name": "Heinävesi",
+      "lat": 62.42595,
+      "lng": 28.632105
+    },
+    {
+      "id": "2728",
+      "name": "Rantasalmi",
+      "lat": 62.066787,
+      "lng": 28.300051
+    },
+    {
+      "id": "2729",
+      "name": "Savonlinna Kerimäki",
+      "lat": 61.911941,
+      "lng": 29.280315
+    },
+    {
+      "id": "2730",
+      "name": "Mäntyharju Kuortti",
+      "lat": 61.421316,
+      "lng": 26.434038
+    },
+    {
+      "id": "2731",
+      "name": "Pieksämäki",
+      "lat": 62.301421,
+      "lng": 27.161785
+    },
+    {
+      "id": "2732",
+      "name": "Mikkeli Graani",
+      "lat": 61.686663,
+      "lng": 27.299714
+    },
+    {
+      "id": "2736",
+      "name": "Varkaus",
+      "lat": 62.313433,
+      "lng": 27.85601
+    },
+    {
+      "id": "2737",
+      "name": "Leppävirta",
+      "lat": 62.491324,
+      "lng": 27.785161
+    },
+    {
+      "id": "2738",
+      "name": "Sulkava",
+      "lat": 61.787281,
+      "lng": 28.371237
+    },
+    {
+      "id": "2741",
+      "name": "Iisalmi",
+      "lat": 63.55605,
+      "lng": 27.189721
+    },
+    {
+      "id": "2742",
+      "name": "Lapinlahti",
+      "lat": 63.36602,
+      "lng": 27.39024
+    },
+    {
+      "id": "2743",
+      "name": "Pielavesi",
+      "lat": 63.233559,
+      "lng": 26.756019
+    },
+    {
+      "id": "2744",
+      "name": "Kiuruvesi",
+      "lat": 63.650315,
+      "lng": 26.62015
+    },
+    {
+      "id": "2745",
+      "name": "Siilinjärvi",
+      "lat": 63.074424,
+      "lng": 27.657983
+    },
+    {
+      "id": "2747",
+      "name": "Kuopio Nilsiä",
+      "lat": 63.200804,
+      "lng": 28.090054
+    },
+    {
+      "id": "2751",
+      "name": "Kuopio Petonen",
+      "lat": 62.839754,
+      "lng": 27.647269
+    },
+    {
+      "id": "2752",
+      "name": "Kuopio keskusta Sokos",
+      "lat": 62.892187,
+      "lng": 27.676846
+    },
+    {
+      "id": "2753",
+      "name": "Kuopio Haapaniemi",
+      "lat": 62.881474,
+      "lng": 27.663625
+    },
+    {
+      "id": "2754",
+      "name": "Kuopio Savilahti Prisma",
+      "lat": 62.888673,
+      "lng": 27.631822
+    },
+    {
+      "id": "2755",
+      "name": "Kuopio Päiväranta Citymarket",
+      "lat": 62.9324,
+      "lng": 27.676868
+    },
+    {
+      "id": "2756",
+      "name": "Suonenjoki",
+      "lat": 62.625775,
+      "lng": 27.119036
+    },
+    {
+      "id": "2757",
+      "name": "Kaavi",
+      "lat": 62.975531,
+      "lng": 28.480103
+    },
+    {
+      "id": "2758",
+      "name": "Kuopio Karttula",
+      "lat": 62.894813,
+      "lng": 26.97305
+    },
+    {
+      "id": "2762",
+      "name": "Kouvola Kuusankoski",
+      "lat": 60.906708,
+      "lng": 26.625951
+    },
+    {
+      "id": "2763",
+      "name": "Kouvola Tervaskangas",
+      "lat": 60.877378,
+      "lng": 26.653954
+    },
+    {
+      "id": "2765",
+      "name": "Kouvola Inkeroinen",
+      "lat": 60.692303,
+      "lng": 26.838245
+    },
+    {
+      "id": "2767",
+      "name": "Kouvola keskusta",
+      "lat": 60.868086,
+      "lng": 26.707253
+    },
+    {
+      "id": "2768",
+      "name": "Kouvola Korjala Prisma",
+      "lat": 60.871403,
+      "lng": 26.658382
+    },
+    {
+      "id": "2769",
+      "name": "Iitti Kausala",
+      "lat": 60.888789,
+      "lng": 26.340823
+    },
+    {
+      "id": "2772",
+      "name": "Hamina",
+      "lat": 60.569083,
+      "lng": 27.194155
+    },
+    {
+      "id": "2781",
+      "name": "Kotka Pasaati",
+      "lat": 60.467086,
+      "lng": 26.943838
+    },
+    {
+      "id": "2782",
+      "name": "Kotka Sutela Prisma",
+      "lat": 60.501522,
+      "lng": 26.867186
+    },
+    {
+      "id": "2783",
+      "name": "Kotka Karhula Lidl",
+      "lat": 60.513468,
+      "lng": 26.936195
+    },
+    {
+      "id": "2790",
+      "name": "Luumäki Taavetti",
+      "lat": 60.922342,
+      "lng": 27.568011
+    },
+    {
+      "id": "2791",
+      "name": "Lappeenranta keskusta Iso Kristiina",
+      "lat": 61.057062,
+      "lng": 28.195178
+    },
+    {
+      "id": "2792",
+      "name": "Lappeenranta Citymarket",
+      "lat": 61.044756,
+      "lng": 28.202433
+    },
+    {
+      "id": "2793",
+      "name": "Lappeenranta Leiri Prisma",
+      "lat": 61.050894,
+      "lng": 28.178024
+    },
+    {
+      "id": "2794",
+      "name": "Lappeenranta Joutseno",
+      "lat": 61.118144,
+      "lng": 28.501645
+    },
+    {
+      "id": "2795",
+      "name": "Imatra Mansikkala",
+      "lat": 61.189382,
+      "lng": 28.765665
+    },
+    {
+      "id": "2796",
+      "name": "Imatra Vuoksenniska",
+      "lat": 61.224899,
+      "lng": 28.835851
+    },
+    {
+      "id": "2797",
+      "name": "Savitaipale",
+      "lat": 61.197615,
+      "lng": 27.681354
+    },
+    {
+      "id": "2798",
+      "name": "Parikkala",
+      "lat": 61.558076,
+      "lng": 29.500831
+    },
+    {
+      "id": "2801",
+      "name": "Kannus",
+      "lat": 63.901444,
+      "lng": 23.917357
+    },
+    {
+      "id": "2802",
+      "name": "Kalajoki",
+      "lat": 64.260334,
+      "lng": 23.950219
+    },
+    {
+      "id": "2803",
+      "name": "Kokkola Kosila Prisma",
+      "lat": 63.831882,
+      "lng": 23.12564
+    },
+    {
+      "id": "2804",
+      "name": "Ylivieska",
+      "lat": 64.060569,
+      "lng": 24.556233
+    },
+    {
+      "id": "2805",
+      "name": "Oulainen",
+      "lat": 64.268537,
+      "lng": 24.828768
+    },
+    {
+      "id": "2806",
+      "name": "Kaustinen",
+      "lat": 63.55052,
+      "lng": 23.68803
+    },
+    {
+      "id": "2807",
+      "name": "Haapajärvi",
+      "lat": 63.748838,
+      "lng": 25.318171
+    },
+    {
+      "id": "2808",
+      "name": "Pulkkila",
+      "lat": 64.265301,
+      "lng": 25.865814
+    },
+    {
+      "id": "2809",
+      "name": "Pyhäjärvi",
+      "lat": 63.6824,
+      "lng": 25.979426
+    },
+    {
+      "id": "2810",
+      "name": "Nivala",
+      "lat": 63.929164,
+      "lng": 24.967176
+    },
+    {
+      "id": "2811",
+      "name": "Haapavesi",
+      "lat": 64.137733,
+      "lng": 25.364216
+    },
+    {
+      "id": "2812",
+      "name": "Oulu Rusko Citymarket",
+      "lat": 65.03928,
+      "lng": 25.55446
+    },
+    {
+      "id": "2813",
+      "name": "Kokkola keskusta K-Supermarket",
+      "lat": 63.836263,
+      "lng": 23.142562
+    },
+    {
+      "id": "2814",
+      "name": "Kärsämäki",
+      "lat": 63.97384,
+      "lng": 25.760726
+    },
+    {
+      "id": "2815",
+      "name": "Raahe",
+      "lat": 64.680272,
+      "lng": 24.492469
+    },
+    {
+      "id": "2820",
+      "name": "Liminka",
+      "lat": 64.807193,
+      "lng": 25.454925
+    },
+    {
+      "id": "2821",
+      "name": "Kajaani Prisma",
+      "lat": 64.22102,
+      "lng": 27.748742
+    },
+    {
+      "id": "2822",
+      "name": "Sotkamo",
+      "lat": 64.130616,
+      "lng": 28.383809
+    },
+    {
+      "id": "2823",
+      "name": "Kuhmo",
+      "lat": 64.127883,
+      "lng": 29.520436
+    },
+    {
+      "id": "2824",
+      "name": "Hyrynsalmi",
+      "lat": 64.674993,
+      "lng": 28.505947
+    },
+    {
+      "id": "2825",
+      "name": "Kajaani keskusta Citymarket",
+      "lat": 64.223235,
+      "lng": 27.736667
+    },
+    {
+      "id": "2826",
+      "name": "Paltamo",
+      "lat": 64.40415,
+      "lng": 27.83879
+    },
+    {
+      "id": "2827",
+      "name": "Puolanka",
+      "lat": 64.86848,
+      "lng": 27.669547
+    },
+    {
+      "id": "2828",
+      "name": "Suomussalmi",
+      "lat": 64.882885,
+      "lng": 28.91509
+    },
+    {
+      "id": "2829",
+      "name": "Oulu Kaakkuri",
+      "lat": 64.957079,
+      "lng": 25.526158
+    },
+    {
+      "id": "2830",
+      "name": "Oulu Linnanmaa",
+      "lat": 65.054959,
+      "lng": 25.457923
+    },
+    {
+      "id": "2831",
+      "name": "Oulu keskusta Pekuri",
+      "lat": 65.01214,
+      "lng": 25.468476
+    },
+    {
+      "id": "2833",
+      "name": "Oulu Limingantulli",
+      "lat": 64.994041,
+      "lng": 25.460972
+    },
+    {
+      "id": "2834",
+      "name": "Oulu Välivainio",
+      "lat": 65.030982,
+      "lng": 25.472193
+    },
+    {
+      "id": "2835",
+      "name": "Kempele",
+      "lat": 64.904568,
+      "lng": 25.542884
+    },
+    {
+      "id": "2836",
+      "name": "Oulu Haukipudas",
+      "lat": 65.176562,
+      "lng": 25.349004
+    },
+    {
+      "id": "2837",
+      "name": "Muhos",
+      "lat": 64.808204,
+      "lng": 25.990905
+    },
+    {
+      "id": "2838",
+      "name": "Oulu Kiiminki",
+      "lat": 65.12757,
+      "lng": 25.778904
+    },
+    {
+      "id": "2840",
+      "name": "Ii",
+      "lat": 65.322115,
+      "lng": 25.377275
+    },
+    {
+      "id": "2841",
+      "name": "Vaala",
+      "lat": 64.55808,
+      "lng": 26.8321
+    },
+    {
+      "id": "2843",
+      "name": "Pudasjärvi",
+      "lat": 65.360774,
+      "lng": 26.995651
+    },
+    {
+      "id": "2846",
+      "name": "Kuusamo keskusta",
+      "lat": 65.955778,
+      "lng": 29.160433
+    },
+    {
+      "id": "2847",
+      "name": "Taivalkoski",
+      "lat": 65.574952,
+      "lng": 28.243856
+    },
+    {
+      "id": "2848",
+      "name": "Kuusamo Ruka",
+      "lat": 66.16483,
+      "lng": 29.120925
+    },
+    {
+      "id": "2851",
+      "name": "Inari Ivalo",
+      "lat": 68.659689,
+      "lng": 27.541203
+    },
+    {
+      "id": "2852",
+      "name": "Inari Saariselkä",
+      "lat": 68.420069,
+      "lng": 27.409138
+    },
+    {
+      "id": "2853",
+      "name": "Sodankylä",
+      "lat": 67.413967,
+      "lng": 26.585427
+    },
+    {
+      "id": "2855",
+      "name": "Rovaniemi keskusta",
+      "lat": 66.503095,
+      "lng": 25.726452
+    },
+    {
+      "id": "2856",
+      "name": "Rovaniemi Saarenkylä",
+      "lat": 66.517509,
+      "lng": 25.7578
+    },
+    {
+      "id": "2857",
+      "name": "Rovaniemi Eteläkeskus",
+      "lat": 66.492623,
+      "lng": 25.687853
+    },
+    {
+      "id": "2858",
+      "name": "Ranua",
+      "lat": 65.927626,
+      "lng": 26.516201
+    },
+    {
+      "id": "2859",
+      "name": "Posio",
+      "lat": 66.112341,
+      "lng": 28.157987
+    },
+    {
+      "id": "2865",
+      "name": "Kemi",
+      "lat": 65.74279,
+      "lng": 24.578652
+    },
+    {
+      "id": "2866",
+      "name": "Keminmaa",
+      "lat": 65.792657,
+      "lng": 24.527461
+    },
+    {
+      "id": "2875",
+      "name": "Tornio",
+      "lat": 65.84385,
+      "lng": 24.143978
+    },
+    {
+      "id": "2876",
+      "name": "Ylitornio",
+      "lat": 66.326552,
+      "lng": 23.677091
+    },
+    {
+      "id": "2877",
+      "name": "Pello",
+      "lat": 66.775367,
+      "lng": 23.964803
+    },
+    {
+      "id": "2878",
+      "name": "Kittilä keskusta",
+      "lat": 67.65587,
+      "lng": 24.9086
+    },
+    {
+      "id": "2879",
+      "name": "Muonio",
+      "lat": 67.955545,
+      "lng": 23.683955
+    },
+    {
+      "id": "2880",
+      "name": "Kolari keskusta",
+      "lat": 67.335298,
+      "lng": 23.820361
+    },
+    {
+      "id": "2881",
+      "name": "Kittilä Levi",
+      "lat": 67.808927,
+      "lng": 24.806355
+    },
+    {
+      "id": "2882",
+      "name": "Kolari Ylläs Äkäslompolo",
+      "lat": 67.605228,
+      "lng": 24.154617
+    },
+    {
+      "id": "2883",
+      "name": "Utsjoki Karigasniemi",
+      "lat": 69.398585,
+      "lng": 25.85194
+    },
+    {
+      "id": "2885",
+      "name": "Kemijärvi",
+      "lat": 66.715955,
+      "lng": 27.428403
+    },
+    {
+      "id": "2887",
+      "name": "Salla",
+      "lat": 66.83053,
+      "lng": 28.67195
+    },
+    {
+      "id": "2888",
+      "name": "Enontekiö Hetta",
+      "lat": 68.384754,
+      "lng": 23.639437
+    },
+    {
+      "id": "2889",
+      "name": "Utsjoki Nuorgam",
+      "lat": 70.080733,
+      "lng": 27.86485
+    },
+    {
+      "id": "2890",
+      "name": "Enontekiö Kilpisjärvi",
+      "lat": 69.016429,
+      "lng": 20.875601
+    }
+  ]
+}
