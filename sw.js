@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alkometri-v3';
+const CACHE_NAME = 'alkometri-v4';
 
 const PRECACHE_ASSETS = [
   './',
@@ -15,11 +15,20 @@ const PRECACHE_ASSETS = [
   './icons/icon-maskable-512.png',
 ];
 
+function isAppShellRequest(request, url) {
+  if (request.mode === 'navigate') {
+    return true;
+  }
+  return /\.(?:html|js|css|webmanifest)$/i.test(url.pathname) || url.pathname.endsWith('/');
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_ASSETS))
+      .then((cache) =>
+        cache.addAll(PRECACHE_ASSETS.map((asset) => new Request(asset, { cache: 'reload' })))
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -50,6 +59,39 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Network-first (with ETag revalidation) for HTML/JS/CSS/manifest so updates
+  // appear immediately when online while still falling back to cache offline.
+  if (isAppShellRequest(request, url)) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        try {
+          const fresh = await fetch(request.url, {
+            cache: 'no-cache',
+            credentials: 'same-origin',
+          });
+          if (fresh && fresh.ok) {
+            cache.put(request, fresh.clone());
+          }
+          return fresh;
+        } catch {
+          const cached = await cache.match(request);
+          if (cached) {
+            return cached;
+          }
+          if (request.mode === 'navigate') {
+            const fallback = await cache.match('./index.html');
+            if (fallback) {
+              return fallback;
+            }
+          }
+          return new Response('Offline', { status: 503, statusText: 'Offline' });
+        }
+      })
+    );
+    return;
+  }
+
+  // Stale-while-revalidate for icons and bundled store dataset.
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
       const cached = await cache.match(request);
@@ -71,13 +113,6 @@ self.addEventListener('fetch', (event) => {
       const fresh = await networkFetch;
       if (fresh) {
         return fresh;
-      }
-
-      if (request.mode === 'navigate') {
-        const fallback = await cache.match('./index.html');
-        if (fallback) {
-          return fallback;
-        }
       }
 
       return new Response('Offline', { status: 503, statusText: 'Offline' });
