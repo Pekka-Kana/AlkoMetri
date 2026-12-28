@@ -2,15 +2,20 @@ import {
   calculateBearingDegrees,
   calculateDistanceMeters,
   calculateRelativeBearing,
+  computeBearingSmoothingAlpha,
   computeMaritimeTicks,
   extractCompassHeading,
   findNearestStore,
   formatDistance,
   formatStoreName,
+  getCompassConfidence,
+  getWalkingDisplacementThreshold,
+  isWithinArrivalZone,
   mapRelativeBearingToArc,
   normalizeAngle360,
   normalizeSignedAngle,
   projectCompassArcPoint,
+  smoothCircularAngle,
 } from './geo.js';
 import {
   formatCountdown,
@@ -30,9 +35,10 @@ const COMPASS_TICK_RX = 115.5;
 const COMPASS_TICK_RY = 101;
 const COMPASS_TICK_POOL_SIZE = 37;
 const COMPASS_FRESH_MS = 5000;
+const COMPASS_DEADBAND_DEG = 2.2;
+const COMPASS_MAX_STEP_DEG = 16;
 const WALK_HEADING_MIN_SPEED_MPS = 0.4;
-const WALK_HEADING_MIN_DISPLACEMENT_METERS = 6;
-const WALK_HEADING_MAX_ACCURACY_METERS = 50;
+const WALK_HEADING_MAX_ACCURACY_METERS = 35;
 
 const COPY = {
   fi: {
@@ -108,8 +114,10 @@ const state = {
   watchId: null,
   deferredInstallPrompt: null,
   targetBearing: null,
+  isArrived: false,
   compassHeading: null,
   compassUpdatedAt: 0,
+  compassJitterDeg: 0,
   walkingHeading: null,
   walkAnchor: null,
   hasAbsoluteOrientationEvent: false,
@@ -173,7 +181,7 @@ function setLanguage(lang, persist = true) {
   els.compassButton.textContent = COPY[lang].enableCompass;
 
   if (state.lastCoords && state.stores.length > 0) {
-    renderResult(state.lastCoords.lat, state.lastCoords.lng);
+    renderResult(state.lastCoords.lat, state.lastCoords.lng, state.lastCoords.accuracy);
   } else if (state.lastErrorKey) {
     els.errorMessage.textContent = COPY[lang].errors[state.lastErrorKey];
   }
@@ -378,6 +386,19 @@ function startCompassAnimation() {
 }
 
 function updateCompassTarget() {
+  if (state.isArrived) {
+    els.compass.dataset.headingState = 'arrived';
+    els.compass.dataset.aligned = 'true';
+    els.compass.dataset.behind = 'false';
+    els.compass.dataset.behindSide = '';
+    state.isBehind = false;
+    state.behindSide = null;
+    state.targetArcAngle = 0;
+    state.targetHeading = state.displayedHeading;
+    startCompassAnimation();
+    return;
+  }
+
   const userHeading = getActiveUserHeading();
   if (state.targetBearing === null || userHeading === null) {
     els.compass.dataset.headingState = 'waiting';
@@ -429,6 +450,11 @@ function handleDeviceOrientation(event) {
     return;
   }
 
+  const confidence = getCompassConfidence(event);
+  if (confidence <= 0) {
+    return;
+  }
+
   const heading = extractCompassHeading(event, getScreenOrientationAngle());
   if (heading === null) {
     return;
@@ -436,9 +462,20 @@ function handleDeviceOrientation(event) {
 
   if (state.compassHeading === null) {
     state.compassHeading = heading;
+    state.compassJitterDeg = 0;
   } else {
     const delta = normalizeSignedAngle(heading - state.compassHeading);
-    state.compassHeading = normalizeAngle360(state.compassHeading + delta * 0.25);
+    state.compassJitterDeg = state.compassJitterDeg * 0.8 + Math.abs(delta) * 0.2;
+    const jitterScale = state.compassJitterDeg > 25 ? 0.35 : 1;
+    state.compassHeading = smoothCircularAngle(
+      state.compassHeading,
+      heading,
+      confidence * jitterScale,
+      {
+        deadbandDeg: COMPASS_DEADBAND_DEG,
+        maxStepDeg: COMPASS_MAX_STEP_DEG,
+      }
+    );
   }
 
   state.compassUpdatedAt = Date.now();
@@ -525,6 +562,14 @@ function updateWalkingHeadingFromCoords(coords) {
   const { latitude, longitude, heading, speed, accuracy } = coords;
 
   if (
+    accuracy != null &&
+    Number.isFinite(accuracy) &&
+    accuracy > WALK_HEADING_MAX_ACCURACY_METERS
+  ) {
+    return;
+  }
+
+  if (
     typeof heading === 'number' &&
     Number.isFinite(heading) &&
     heading >= 0 &&
@@ -532,14 +577,6 @@ function updateWalkingHeadingFromCoords(coords) {
   ) {
     state.walkingHeading = normalizeAngle360(heading);
     state.walkAnchor = { lat: latitude, lng: longitude };
-    return;
-  }
-
-  if (
-    accuracy != null &&
-    Number.isFinite(accuracy) &&
-    accuracy > WALK_HEADING_MAX_ACCURACY_METERS
-  ) {
     return;
   }
 
@@ -555,7 +592,7 @@ function updateWalkingHeadingFromCoords(coords) {
     longitude
   );
 
-  if (moved >= WALK_HEADING_MIN_DISPLACEMENT_METERS) {
+  if (moved >= getWalkingDisplacementThreshold(accuracy)) {
     state.walkingHeading = calculateBearingDegrees(
       state.walkAnchor.lat,
       state.walkAnchor.lng,
@@ -618,21 +655,43 @@ function startHoursTimer() {
   scheduleNextTick();
 }
 
-function renderResult(lat, lng) {
+function renderResult(lat, lng, accuracy = null) {
   const nearest = findNearestStore(lat, lng, state.stores);
   if (!nearest) {
     showError('noStores');
     return;
   }
 
+  const switchedStore = state.nearestStore?.id !== nearest.store.id;
   state.lastErrorKey = null;
   state.nearestStore = nearest.store;
-  state.targetBearing = calculateBearingDegrees(
+
+  const rawBearing = calculateBearingDegrees(
     lat,
     lng,
     nearest.store.lat,
     nearest.store.lng
   );
+  if (switchedStore || state.targetBearing === null) {
+    state.targetBearing = rawBearing;
+  } else {
+    const bearingAlpha = computeBearingSmoothingAlpha(
+      nearest.distanceMeters,
+      accuracy
+    );
+    state.targetBearing = smoothCircularAngle(
+      state.targetBearing,
+      rawBearing,
+      bearingAlpha
+    );
+  }
+
+  state.isArrived = isWithinArrivalZone(
+    nearest.distanceMeters,
+    accuracy,
+    switchedStore ? false : state.isArrived
+  );
+
   const formatted = formatDistance(nearest.distanceMeters, state.lang);
   els.distanceReadout.dataset.size =
     formatted.value.length >= 8
@@ -796,8 +855,8 @@ async function startTracking(highAccuracy = true) {
 
   state.watchId = navigator.geolocation.watchPosition(
     async (position) => {
-      const { latitude, longitude } = position.coords;
-      state.lastCoords = { lat: latitude, lng: longitude };
+      const { latitude, longitude, accuracy } = position.coords;
+      state.lastCoords = { lat: latitude, lng: longitude, accuracy };
       updateWalkingHeadingFromCoords(position.coords);
 
       if (state.stores.length === 0) {
@@ -809,7 +868,7 @@ async function startTracking(highAccuracy = true) {
         return;
       }
 
-      renderResult(latitude, longitude);
+      renderResult(latitude, longitude, accuracy);
     },
     (error) => {
       if (state.lastCoords && state.stores.length > 0) {
@@ -915,6 +974,9 @@ function init() {
   els.retryButton.addEventListener('click', () => {
     state.lastCoords = null;
     state.lastErrorKey = null;
+    state.isArrived = false;
+    state.targetBearing = null;
+    state.walkAnchor = null;
     startTracking();
   });
 

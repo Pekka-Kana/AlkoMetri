@@ -344,8 +344,13 @@ body {
   transition: opacity 240ms ease, stroke 240ms ease;
 }
 
-.compass[data-heading-state="waiting"] .compass-apex {
+.compass[data-heading-state="waiting"] .compass-apex,
+.compass[data-heading-state="arrived"] .compass-apex {
   opacity: 0;
+}
+
+.compass[data-heading-state="arrived"] .compass-ticks {
+  opacity: 0.3;
 }
 
 .compass-lubber {
@@ -360,7 +365,8 @@ body {
   opacity: 0.25;
 }
 
-.compass[data-heading-state="live"][data-aligned="true"] .compass-lubber {
+.compass[data-heading-state="live"][data-aligned="true"] .compass-lubber,
+.compass[data-heading-state="arrived"] .compass-lubber {
   fill: var(--accent);
   opacity: 0.95;
   transform: translateY(1.5px) scale(1.08);
@@ -375,6 +381,7 @@ body {
 }
 
 .compass[data-heading-state="waiting"] .compass-sweep,
+.compass[data-heading-state="arrived"] .compass-sweep,
 .compass[data-aligned="true"] .compass-sweep {
   opacity: 0;
 }
@@ -431,6 +438,12 @@ body {
 .compass[data-heading-state="live"][data-aligned="true"] .compass-aura {
   opacity: 1;
   transform: scale(1);
+}
+
+.compass[data-heading-state="arrived"] .compass-aura {
+  opacity: 1;
+  transform: scale(1);
+  animation: arrivedPulse 2.8s ease-in-out infinite;
 }
 
 .compass[data-heading-state="live"][data-behind="true"] .compass-marker {
@@ -659,9 +672,22 @@ body {
   }
 }
 
+@keyframes arrivedPulse {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .beacon-ring,
-  .view {
+  .view,
+  .compass-aura {
     animation: none;
   }
 

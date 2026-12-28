@@ -314,4 +314,144 @@ export function computeMaritimeTicks(userHeading, stepDeg = 5, maxAngleDeg = 88)
   return ticks;
 }
 
+const ARRIVAL_ENTER_MIN_METERS = 25;
+const ARRIVAL_EXIT_MIN_METERS = 38;
+const ARRIVAL_MAX_ACCURACY_METERS = 65;
 
+/**
+ * Determines whether the user is close enough (or inside the GPS uncertainty
+ * circle) that directional bearing is unreliable and the compass should settle
+ * into a calm centered "arrived / right here" state. Uses hysteresis to avoid
+ * flickering on the boundary.
+ * @param {number} distanceMeters
+ * @param {number | null | undefined} accuracyMeters
+ * @param {boolean} [wasArrived=false]
+ * @returns {boolean}
+ */
+export function isWithinArrivalZone(
+  distanceMeters,
+  accuracyMeters = null,
+  wasArrived = false
+) {
+  if (!Number.isFinite(distanceMeters) || distanceMeters < 0) {
+    return false;
+  }
+
+  const safeAcc =
+    typeof accuracyMeters === 'number' &&
+    Number.isFinite(accuracyMeters) &&
+    accuracyMeters > 0
+      ? Math.min(accuracyMeters, ARRIVAL_MAX_ACCURACY_METERS)
+      : 0;
+
+  if (wasArrived) {
+    const exitRadius = Math.max(ARRIVAL_EXIT_MIN_METERS, safeAcc * 1.15);
+    return distanceMeters <= exitRadius;
+  }
+
+  const enterRadius = Math.max(ARRIVAL_ENTER_MIN_METERS, safeAcc * 0.8);
+  return distanceMeters <= enterRadius;
+}
+
+/**
+ * Circular exponential smoothing on [0, 360) with optional deadband and per-step clamp.
+ * @param {number | null} currentDeg
+ * @param {number} targetDeg
+ * @param {number} alpha
+ * @param {{ deadbandDeg?: number, maxStepDeg?: number }} [options]
+ * @returns {number}
+ */
+export function smoothCircularAngle(
+  currentDeg,
+  targetDeg,
+  alpha,
+  { deadbandDeg = 0, maxStepDeg = Infinity } = {}
+) {
+  const normalizedTarget = normalizeAngle360(targetDeg);
+  if (currentDeg === null || !Number.isFinite(currentDeg)) {
+    return normalizedTarget;
+  }
+
+  const normalizedCurrent = normalizeAngle360(currentDeg);
+  const delta = normalizeSignedAngle(normalizedTarget - normalizedCurrent);
+  if (Math.abs(delta) < deadbandDeg) {
+    return normalizedCurrent;
+  }
+
+  const rawStep = delta * alpha;
+  const clampedStep =
+    Number.isFinite(maxStepDeg) && maxStepDeg > 0
+      ? Math.max(-maxStepDeg, Math.min(maxStepDeg, rawStep))
+      : rawStep;
+
+  return normalizeAngle360(normalizedCurrent + clampedStep);
+}
+
+/**
+ * Computes an accuracy-aware smoothing factor for target bearing so noisy
+ * indoor GPS fixes near the store don't whip the compass pin across the arc.
+ * @param {number} distanceMeters
+ * @param {number | null | undefined} accuracyMeters
+ * @returns {number}
+ */
+export function computeBearingSmoothingAlpha(distanceMeters, accuracyMeters = null) {
+  if (
+    typeof accuracyMeters !== 'number' ||
+    !Number.isFinite(accuracyMeters) ||
+    accuracyMeters <= 0 ||
+    !Number.isFinite(distanceMeters)
+  ) {
+    return 0.85;
+  }
+
+  const ratio = distanceMeters / Math.max(accuracyMeters, 1);
+  if (ratio >= 2.5) {
+    return 0.85;
+  }
+  if (ratio <= 1.0) {
+    return 0.18;
+  }
+  const t = (ratio - 1.0) / 1.5;
+  return 0.18 + t * (0.85 - 0.18);
+}
+
+/**
+ * Minimum displacement required before deriving walking heading from consecutive
+ * GPS positions, scaled by reported GPS accuracy to ignore stationary indoor drift.
+ * @param {number | null | undefined} accuracyMeters
+ * @returns {number}
+ */
+export function getWalkingDisplacementThreshold(accuracyMeters = null) {
+  const safeAcc =
+    typeof accuracyMeters === 'number' &&
+    Number.isFinite(accuracyMeters) &&
+    accuracyMeters > 0
+      ? accuracyMeters
+      : 0;
+  return Math.max(10, safeAcc * 0.75);
+}
+
+/**
+ * Evaluates magnetometer confidence from a DeviceOrientationEvent and returns
+ * a base smoothing factor (0 = ignore uncalibrated reading).
+ * @param {{ webkitCompassAccuracy?: number | null } | null | undefined} event
+ * @returns {number}
+ */
+export function getCompassConfidence(event) {
+  if (
+    event &&
+    typeof event.webkitCompassAccuracy === 'number' &&
+    Number.isFinite(event.webkitCompassAccuracy)
+  ) {
+    if (event.webkitCompassAccuracy < 0) {
+      return 0;
+    }
+    if (event.webkitCompassAccuracy > 35) {
+      return 0.06;
+    }
+    if (event.webkitCompassAccuracy > 20) {
+      return 0.14;
+    }
+  }
+  return 0.25;
+}

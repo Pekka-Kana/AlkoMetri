@@ -6,15 +6,20 @@ import {
   calculateBearingDegrees,
   calculateDistanceMeters,
   calculateRelativeBearing,
+  computeBearingSmoothingAlpha,
   computeMaritimeTicks,
   extractCompassHeading,
   findNearestStore,
   formatDistance,
   formatStoreName,
+  getCompassConfidence,
+  getWalkingDisplacementThreshold,
+  isWithinArrivalZone,
   mapRelativeBearingToArc,
   normalizeAngle360,
   normalizeSignedAngle,
   projectCompassArcPoint,
+  smoothCircularAngle,
 } from '../geo.js';
 
 test('calculateDistanceMeters computes accurate Haversine distance', () => {
@@ -196,4 +201,52 @@ test('computeMaritimeTicks produces rotating front-hemisphere ticks with hierarc
   }
 });
 
+test('isWithinArrivalZone enters and exits with GPS-accuracy-aware hysteresis', () => {
+  // Crisp outdoor GPS (10m accuracy): enter <= 25m, stay until > 38m
+  assert.equal(isWithinArrivalZone(20, 10, false), true);
+  assert.equal(isWithinArrivalZone(30, 10, false), false);
+  assert.equal(isWithinArrivalZone(30, 10, true), true);
+  assert.equal(isWithinArrivalZone(40, 10, true), false);
 
+  // Indoor noisy GPS (45m accuracy): enter <= 36m, stay until > 51.75m
+  assert.equal(isWithinArrivalZone(35, 45, false), true);
+  assert.equal(isWithinArrivalZone(45, 45, false), false);
+  assert.equal(isWithinArrivalZone(45, 45, true), true);
+  assert.equal(isWithinArrivalZone(55, 45, true), false);
+
+  // Very coarse IP/cell fix (500m accuracy) is capped so distant stores don't falsely lock
+  assert.equal(isWithinArrivalZone(150, 500, false), false);
+  assert.equal(isWithinArrivalZone(45, 500, false), true);
+});
+
+test('smoothCircularAngle wraps cleanly across 0/360 with deadband and maxStep clamp', () => {
+  assert.equal(smoothCircularAngle(null, 370, 0.25), 10);
+  // Within deadband -> unchanged
+  assert.equal(smoothCircularAngle(10, 11.5, 0.25, { deadbandDeg: 2.2 }), 10);
+  // Across 355 -> 5 is +10° * 0.5 = +5° -> 0°
+  assert.equal(smoothCircularAngle(355, 5, 0.5), 0);
+  // Huge 180° magnetic spike is clamped to maxStepDeg
+  assert.equal(smoothCircularAngle(10, 190, 0.5, { maxStepDeg: 16 }), 26);
+  assert.equal(smoothCircularAngle(10, 250, 0.5, { maxStepDeg: 16 }), 354);
+});
+
+test('computeBearingSmoothingAlpha damps bearing near GPS noise floor and stays responsive far away', () => {
+  assert.equal(computeBearingSmoothingAlpha(200, 15), 0.85);
+  assert.equal(computeBearingSmoothingAlpha(20, 30), 0.18);
+  const mid = computeBearingSmoothingAlpha(50, 30);
+  assert.ok(mid > 0.18 && mid < 0.85);
+});
+
+test('getWalkingDisplacementThreshold scales above indoor GPS accuracy noise floor', () => {
+  assert.equal(getWalkingDisplacementThreshold(8), 10);
+  assert.equal(getWalkingDisplacementThreshold(30), 22.5);
+  assert.equal(getWalkingDisplacementThreshold(null), 10);
+});
+
+test('getCompassConfidence ignores uncalibrated readings and damps noisy indoor magnetometers', () => {
+  assert.equal(getCompassConfidence({ webkitCompassAccuracy: -1 }), 0);
+  assert.equal(getCompassConfidence({ webkitCompassAccuracy: 45 }), 0.06);
+  assert.equal(getCompassConfidence({ webkitCompassAccuracy: 28 }), 0.14);
+  assert.equal(getCompassConfidence({ webkitCompassAccuracy: 10 }), 0.25);
+  assert.equal(getCompassConfidence({}), 0.25);
+});
