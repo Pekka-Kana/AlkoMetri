@@ -12,6 +12,11 @@
   --accent-soft: hsla(353, 66%, 33%, 0.14);
   --accent-ink: hsl(42 30% 96%);
   --ring-color: hsla(353, 66%, 33%, 0.35);
+  --status-open: hsl(146 42% 34%);
+  --status-open-soft: hsla(146, 42%, 34%, 0.14);
+  --status-soon: hsl(32 82% 40%);
+  --status-soon-soft: hsla(32, 82%, 40%, 0.16);
+  --status-closed: var(--accent);
 
   --compass-bowl-deep: hsl(28 18% 24%);
   --compass-rim-hi: hsl(38 18% 82%);
@@ -43,6 +48,11 @@
     --accent-soft: hsla(353, 65%, 56%, 0.18);
     --accent-ink: hsl(30 6% 7%);
     --ring-color: hsla(353, 65%, 56%, 0.4);
+    --status-open: hsl(146 46% 52%);
+    --status-open-soft: hsla(146, 46%, 52%, 0.18);
+    --status-soon: hsl(34 86% 60%);
+    --status-soon-soft: hsla(34, 86%, 60%, 0.2);
+    --status-closed: var(--accent);
 
     --compass-bowl-deep: hsl(30 12% 2%);
     --compass-rim-hi: hsl(34 10% 30%);
@@ -488,8 +498,65 @@ body {
   font-size: clamp(1.15rem, 3.6vw, 2.25rem);
 }
 
+/* Opening / closing countdown timer */
+.hours-timer {
+  margin: clamp(0.95rem, 2.5vh, 1.45rem) 0 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.92rem;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: clamp(0.875rem, 2.9vw, 1.05rem);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.hours-timer[hidden] {
+  display: none;
+}
+
+.hours-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--status-closed);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  transition: background-color 240ms ease, box-shadow 240ms ease;
+}
+
+.hours-timer[data-status="open"] .hours-dot {
+  background: var(--status-open);
+  box-shadow: 0 0 0 3px var(--status-open-soft);
+}
+
+.hours-timer[data-status="open"][data-closing-soon="true"] .hours-dot {
+  background: var(--status-soon);
+  box-shadow: 0 0 0 3px var(--status-soon-soft);
+}
+
+.hours-label {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink-secondary);
+}
+
+.hours-countdown {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  transition: color 240ms ease;
+}
+
+.hours-timer[data-status="open"][data-closing-soon="true"] .hours-countdown {
+  color: var(--status-soon);
+}
+
 .store-name {
-  margin: clamp(1.1rem, 3vh, 1.85rem) 0 0;
+  margin: clamp(0.75rem, 2vh, 1.2rem) 0 0;
   max-width: 24ch;
   font-size: clamp(1.125rem, 3.6vw, 1.625rem);
   font-weight: 500;
@@ -613,7 +680,9 @@ body {
   .compass-pin-ring,
   .compass-pin-sheen,
   .compass-bottle,
-  .compass-behind-hint {
+  .compass-behind-hint,
+  .hours-dot,
+  .hours-countdown {
     transition: none;
   }
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alkometri-v5';
+const CACHE_NAME = 'alkometri-v6';
 
 const PRECACHE_ASSETS = [
   './',
@@ -6,6 +6,7 @@ const PRECACHE_ASSETS = [
   './styles.css',
   './app.js',
   './geo.js',
+  './hours.js',
   './manifest.webmanifest',
   './data/stores.json',
   './icons/favicon-32.png',
@@ -19,7 +20,7 @@ function isAppShellRequest(request, url) {
   if (request.mode === 'navigate') {
     return true;
   }
-  return /\.(?:html|js|css|webmanifest)$/i.test(url.pathname) || url.pathname.endsWith('/');
+  return /\.(?:html|js|css|json|webmanifest)$/i.test(url.pathname) || url.pathname.endsWith('/');
 }
 
 self.addEventListener('install', (event) => {

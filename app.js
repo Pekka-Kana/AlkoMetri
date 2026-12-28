@@ -12,9 +12,14 @@ import {
   normalizeSignedAngle,
   projectCompassArcPoint,
 } from './geo.js';
+import {
+  formatCountdown,
+  getStoreOpeningStatus,
+  parseOsmOpeningHours,
+} from './hours.js';
 
 const STORAGE_LANG_KEY = 'alkometri.lang';
-const STORAGE_OSM_CACHE_KEY = 'alkometri.osm_stores_v1';
+const STORAGE_OSM_CACHE_KEY = 'alkometri.osm_stores_v2';
 const OSM_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 const COMPASS_CX = 170;
@@ -36,6 +41,8 @@ const COPY = {
     retry: 'Yritä uudelleen',
     install: 'Asenna sovellus',
     enableCompass: 'Ota kompassi käyttöön',
+    openUntil: 'Auki vielä',
+    closedUntil: 'Kiinni · avautuu',
     errors: {
       unsupported: 'Selain ei tue paikannusta.',
       denied: 'Sijaintilupa tarvitaan lähimmän Alkon löytämiseksi.',
@@ -50,6 +57,8 @@ const COPY = {
     retry: 'Try again',
     install: 'Install app',
     enableCompass: 'Enable compass',
+    openUntil: 'Closes in',
+    closedUntil: 'Closed · opens in',
     errors: {
       unsupported: 'Geolocation is not supported in this browser.',
       denied: 'Location access is needed to find the nearest Alko.',
@@ -77,6 +86,9 @@ const els = {
   distanceReadout: document.getElementById('distance-readout'),
   distanceValue: document.getElementById('distance-value'),
   distanceUnit: document.getElementById('distance-unit'),
+  hoursTimer: document.getElementById('hours-timer'),
+  hoursLabel: document.getElementById('hours-label'),
+  hoursCountdown: document.getElementById('hours-countdown'),
   storeName: document.getElementById('store-name'),
   errorMessage: document.getElementById('error-message'),
   retryButton: document.getElementById('retry-button'),
@@ -89,6 +101,8 @@ const state = {
   lang: detectInitialLanguage(),
   stores: [],
   storesPromise: null,
+  nearestStore: null,
+  hoursTimerId: null,
   lastCoords: null,
   lastErrorKey: null,
   watchId: null,
@@ -175,6 +189,7 @@ function showView(viewName) {
 
 function showError(errorKey) {
   state.lastErrorKey = errorKey;
+  stopHoursTimer();
   els.errorMessage.textContent = COPY[state.lang].errors[errorKey];
   showView('error');
 }
@@ -551,6 +566,58 @@ function updateWalkingHeadingFromCoords(coords) {
   }
 }
 
+function stopHoursTimer() {
+  if (state.hoursTimerId !== null) {
+    window.clearTimeout(state.hoursTimerId);
+    state.hoursTimerId = null;
+  }
+}
+
+function renderHoursTimer() {
+  if (!state.nearestStore) {
+    els.hoursTimer.hidden = true;
+    return false;
+  }
+
+  const nowMs = Date.now();
+  const status = getStoreOpeningStatus(state.nearestStore, nowMs);
+  if (!status) {
+    els.hoursTimer.hidden = true;
+    return false;
+  }
+
+  els.hoursTimer.hidden = false;
+  els.hoursTimer.dataset.status = status.isOpen ? 'open' : 'closed';
+  els.hoursTimer.dataset.closingSoon = String(Boolean(status.isClosingSoon));
+  els.hoursLabel.textContent = status.isOpen
+    ? COPY[state.lang].openUntil
+    : COPY[state.lang].closedUntil;
+  els.hoursCountdown.textContent = formatCountdown(status.remainingMs, state.lang);
+  return true;
+}
+
+function startHoursTimer() {
+  stopHoursTimer();
+  if (!renderHoursTimer() || document.hidden) {
+    return;
+  }
+
+  const scheduleNextTick = () => {
+    const delay = 1000 - (Date.now() % 1000) + 15;
+    state.hoursTimerId = window.setTimeout(() => {
+      state.hoursTimerId = null;
+      if (document.hidden || els.viewResult.hidden) {
+        return;
+      }
+      if (renderHoursTimer()) {
+        scheduleNextTick();
+      }
+    }, delay);
+  };
+
+  scheduleNextTick();
+}
+
 function renderResult(lat, lng) {
   const nearest = findNearestStore(lat, lng, state.stores);
   if (!nearest) {
@@ -559,6 +626,7 @@ function renderResult(lat, lng) {
   }
 
   state.lastErrorKey = null;
+  state.nearestStore = nearest.store;
   state.targetBearing = calculateBearingDegrees(
     lat,
     lng,
@@ -576,18 +644,34 @@ function renderResult(lat, lng) {
   els.distanceUnit.textContent = formatted.unit;
   els.storeName.textContent = formatStoreName(nearest.store.name);
   showView('result');
+  startHoursTimer();
   updateCompassTarget();
 }
 
 async function loadBundledStores() {
-  const response = await fetch('./data/stores.json', { cache: 'default' });
-  if (!response.ok) {
-    throw new Error(`Bundled store load failed (${response.status})`);
-  }
-  const payload = await response.json();
-  const stores = Array.isArray(payload) ? payload : payload?.stores;
-  if (!Array.isArray(stores) || stores.length === 0) {
-    throw new Error('Bundled stores dataset is empty');
+  const fetchStores = async (url, cache) => {
+    const response = await fetch(url, { cache });
+    if (!response.ok) {
+      throw new Error(`Bundled store load failed (${response.status})`);
+    }
+    const payload = await response.json();
+    const stores = Array.isArray(payload) ? payload : payload?.stores;
+    if (!Array.isArray(stores) || stores.length === 0) {
+      throw new Error('Bundled stores dataset is empty');
+    }
+    return stores;
+  };
+
+  const stores = await fetchStores('./data/stores.json', 'no-cache');
+  if (!stores.some((store) => Array.isArray(store?.hours))) {
+    try {
+      const freshStores = await fetchStores('./data/stores.json?v=hours', 'reload');
+      if (freshStores.some((store) => Array.isArray(store?.hours))) {
+        return freshStores;
+      }
+    } catch {
+      // Offline with an older cache: keep the distance display working.
+    }
   }
   return stores;
 }
@@ -639,12 +723,17 @@ async function loadOsmFallbackStores() {
       if (typeof lat !== 'number' || typeof lng !== 'number') {
         return null;
       }
-      return {
+      const hours = parseOsmOpeningHours(el.tags?.opening_hours);
+      const store = {
         id: String(el.id),
         name: rawName,
         lat,
         lng,
       };
+      if (hours) {
+        store.hours = hours;
+      }
+      return store;
     })
     .filter(Boolean);
 
@@ -833,12 +922,16 @@ function init() {
     if (document.hidden) {
       stopWatchingLocation();
       stopCompassTracking();
+      stopHoursTimer();
       if (state.compassRafId !== null) {
         window.cancelAnimationFrame(state.compassRafId);
         state.compassRafId = null;
       }
     } else {
       startCompassTracking();
+      if (state.nearestStore && !els.viewResult.hidden) {
+        startHoursTimer();
+      }
       if (!state.lastErrorKey) {
         startTracking();
       }

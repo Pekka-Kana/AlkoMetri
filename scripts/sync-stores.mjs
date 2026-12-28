@@ -3,6 +3,10 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import {
+  extractStoreScheduleFromAlko,
+  parseOsmOpeningHours,
+} from '../hours.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const STORES_PATH = path.resolve(__dirname, '../data/stores.json');
@@ -67,12 +71,22 @@ async function fetchFromAlkoApi() {
 
   return rawItems
     .filter((item) => !item.outletType || String(item.outletType) === '1')
-    .map((item) => ({
-      id: String(item.id),
-      name: String(item.name || '').trim(),
-      lat: roundCoord(Number(item.latitude)),
-      lng: roundCoord(Number(item.longitude)),
-    }))
+    .map((item) => {
+      const schedule = extractStoreScheduleFromAlko(item);
+      const store = {
+        id: String(item.id),
+        name: String(item.name || '').trim(),
+        lat: roundCoord(Number(item.latitude)),
+        lng: roundCoord(Number(item.longitude)),
+      };
+      if (schedule) {
+        store.hours = schedule.hours;
+        if (schedule.exceptions) {
+          store.exceptions = schedule.exceptions;
+        }
+      }
+      return store;
+    })
     .filter(isValidFinlandStore)
     .sort((a, b) => a.id.localeCompare(b.id));
 }
@@ -99,12 +113,17 @@ async function fetchFromOverpassApi() {
       const lng = typeof el.lon === 'number' ? el.lon : el.center?.lon;
       const rawName = String(el.tags?.name || '').trim();
       const name = rawName.replace(/^Alko\s+/i, '') || el.tags?.['addr:city'] || 'Alko';
-      return {
+      const hours = parseOsmOpeningHours(el.tags?.opening_hours);
+      const store = {
         id: `osm-${el.id}`,
         name,
         lat: roundCoord(Number(lat)),
         lng: roundCoord(Number(lng)),
       };
+      if (hours) {
+        store.hours = hours;
+      }
+      return store;
     })
     .filter(isValidFinlandStore)
     .sort((a, b) => a.id.localeCompare(b.id));
