@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alkometri-v7';
+const CACHE_NAME = 'alkometri-v8';
 
 const PRECACHE_ASSETS = [
   './',
